@@ -17,10 +17,11 @@ export function usePendingCourses(filters = {}) {
   })
 }
 
-export function useAdminCourses(filters = {}) {
+export function useAdminCourses(filters = {}, enabled = true) {
   return useQuery({
     queryKey: ['adminCourses', filters],
     queryFn: () => api.get(`/admin/courses${toQueryString(filters)}`),
+    enabled,
     placeholderData: (prev) => prev,
   })
 }

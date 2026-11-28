@@ -22,11 +22,11 @@ describe('CreateCourse (teacher smoke flow)', () => {
 
     renderWithProviders(<CreateCourse />)
 
-    fireEvent.change(screen.getByLabelText(/course title/i), { target: { value: 'Data Structures 101' } })
+    fireEvent.change(screen.getByLabelText(/^title$/i), { target: { value: 'Data Structures 101' } })
     fireEvent.change(screen.getByLabelText(/category/i), { target: { value: 'Technology' } })
     fireEvent.click(screen.getByLabelText(/free/i))
     fireEvent.change(screen.getByLabelText(/description/i), { target: { value: 'Learn arrays, lists and trees.' } })
-    fireEvent.click(screen.getByRole('button', { name: /create course/i }))
+    fireEvent.click(screen.getByRole('button', { name: /create draft/i }))
 
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(

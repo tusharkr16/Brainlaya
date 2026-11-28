@@ -6,6 +6,7 @@ import WhyChoose from './components/WhyChoose'
 import Journey from './components/Journey'
 import PopularCourses from './components/PopularCourses'
 import Testimonials from './components/Testimonials'
+import TeachersStrip from './components/TeachersStrip'
 import Footer from './components/Footer'
 import Courses from './pages/Courses'
 import CourseDetail from './pages/CourseDetail'
@@ -38,6 +39,9 @@ import AdminCourseDetail from './pages/AdminCourseDetail'
 import AdminUsers from './pages/AdminUsers'
 import AdminAuditLog from './pages/AdminAuditLog'
 import AdminSchedule from './pages/AdminSchedule'
+import Checkout from './pages/Checkout'
+import StudentSaved from './pages/StudentSaved'
+import StudentPurchases from './pages/StudentPurchases'
 
 function Landing() {
   return (
@@ -47,6 +51,7 @@ function Landing() {
       <WhyChoose />
       <Journey />
       <PopularCourses />
+      <TeachersStrip />
       <Testimonials />
     </>
   )
@@ -80,6 +85,10 @@ function App() {
         <Route path="/student/courses/:id" element={<ProtectedRoute roles={['student']}><StudentCourseLearn /></ProtectedRoute>} />
         <Route path="/student/schedule" element={<ProtectedRoute roles={['student']}><StudentSchedule /></ProtectedRoute>} />
         <Route path="/student/notifications" element={<ProtectedRoute roles={['student']}><StudentNotifications /></ProtectedRoute>} />
+        <Route path="/checkout/:id" element={<ProtectedRoute roles={['student']}><Checkout /></ProtectedRoute>} />
+        <Route path="/student/saved" element={<ProtectedRoute roles={['student']}><StudentSaved /></ProtectedRoute>} />
+        <Route path="/student/purchases" element={<ProtectedRoute roles={['student']}><StudentPurchases /></ProtectedRoute>} />
+        <Route path="/teacher/schedule" element={<ProtectedRoute roles={['teacher']}><AdminSchedule /></ProtectedRoute>} />
         <Route path="/student/certificates" element={<ProtectedRoute roles={['student']}><StudentCertificates /></ProtectedRoute>} />
         <Route path="/student/profile" element={<ProtectedRoute roles={['student']}><ProfilePage /></ProtectedRoute>} />
         <Route path="/student/settings" element={<ProtectedRoute roles={['student']}><SettingsPage /></ProtectedRoute>} />

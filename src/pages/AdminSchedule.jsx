@@ -3,6 +3,8 @@ import DashboardShell from '../components/DashboardShell'
 import { Modal } from '@/components/ui/modal'
 import { useSchedule, useCreateScheduleEntry, useDeleteScheduleEntry } from '../api/schedule'
 import { useAdminCourses } from '../api/admin'
+import { useMyCourses } from '../api/courses'
+import { useAuthStore } from '../store/authStore'
 import { LoadingState, ErrorState, EmptyState } from '../components/StateViews'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -10,10 +12,10 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const DAY_INDEX = [1, 2, 3, 4, 5, 6, 0]
 
 const START_HOUR = 8
-const END_HOUR = 18
+const END_HOUR = 21
 const HOUR_HEIGHT = 64
 
-const CHIP_COLORS = ['#7fa8ff', '#ffc94d', '#c4a6ff', '#ff8fa3', '#9fe6c0']
+const CHIP_COLORS = ['#2449b8', '#c2410c', '#047857', '#7c3aed', '#b45309', '#be185d']
 
 function timeToMinutes(t) {
   const [h, m] = t.split(':').map(Number)
@@ -57,7 +59,7 @@ function AddClassModal({ courses, onClose }) {
 
   return (
     <Modal open onClose={onClose} className="max-w-md p-7">
-      <h3 className="mb-5 text-xl font-bold text-on-surface">Schedule a class</h3>
+      <h3 className="mb-5 text-lg font-medium text-on-surface">Schedule a class</h3>
       {createEntry.error && (
         <p className="mb-4 rounded-lg bg-error/10 px-4 py-2.5 text-sm font-medium text-error">{createEntry.error.message}</p>
       )}
@@ -126,9 +128,9 @@ function AddClassModal({ courses, onClose }) {
           <button
             type="submit"
             disabled={createEntry.isPending}
-            className="rounded-lg bg-secondary py-2.5 text-sm font-bold text-white transition-colors hover:bg-secondary-hover disabled:opacity-50"
+            className="h-10 rounded-lg bg-primary text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
           >
-            {createEntry.isPending ? 'Scheduling…' : 'Schedule Class'}
+            {createEntry.isPending ? 'Scheduling' : 'Schedule class'}
           </button>
         </form>
       )}
@@ -145,7 +147,7 @@ function ClassChip({ entry, onDelete }) {
       className="group absolute inset-x-1 overflow-hidden rounded-lg px-2 py-1 text-left"
       style={{ top, height, background: `${entry.color}26`, borderLeft: `3px solid ${entry.color}` }}
     >
-      <p className="truncate text-[11px] font-semibold" style={{ color: entry.color }}>
+      <p className="truncate text-[11px] font-medium" style={{ color: entry.color }}>
         {entry.title}
       </p>
       <p className="truncate text-[10px] text-on-surface-variant">
@@ -171,7 +173,7 @@ function WeekCalendar({ entries, onDelete }) {
       <div className="grid min-w-[820px] grid-cols-[64px_repeat(7,1fr)]">
         <div className="border-b border-surface-dim" />
         {DAYS.map((label) => (
-          <div key={label} className="border-b border-surface-dim px-2 py-3 text-center text-sm font-semibold text-on-surface">
+          <div key={label} className="border-b border-surface-dim px-2 py-3 text-center text-sm font-medium text-on-surface">
             {label}
           </div>
         ))}
@@ -207,7 +209,10 @@ function WeekCalendar({ entries, onDelete }) {
 
 function AdminSchedule() {
   const { data, isPending, isError, error, refetch } = useSchedule()
-  const { data: coursesData } = useAdminCourses({ status: 'approved', limit: 100 })
+  const role = useAuthStore((s) => s.user?.role)
+  const { data: adminCourses } = useAdminCourses({ status: 'approved', limit: 100 }, role === 'admin')
+  const { data: myCourses } = useMyCourses({ status: 'approved', limit: 100 }, role === 'teacher')
+  const coursesData = role === 'admin' ? adminCourses : myCourses
   const deleteEntry = useDeleteScheduleEntry()
   const [adding, setAdding] = useState(false)
 
@@ -218,16 +223,16 @@ function AdminSchedule() {
     <DashboardShell active="Schedule">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-on-surface">Class Schedule</h1>
-          <p className="mt-1 text-on-surface-variant">Every scheduled class across the platform, by day and time.</p>
+          <h1 className="font-display text-[36px] leading-[1.1] font-normal tracking-[-0.02em] text-on-surface">Weekly schedule</h1>
+          <p className="mt-2 text-[15px] text-on-surface-variant">{role === 'admin' ? 'Every weekly class on the platform' : 'Your weekly classes'}</p>
         </div>
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="flex items-center gap-2 rounded-xl bg-secondary px-4 py-2.5 text-sm font-bold text-white shadow-[var(--shadow-card-sm)] transition-colors hover:bg-secondary-hover"
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover"
         >
           <PlusIcon />
-          Schedule Class
+          Schedule class
         </button>
       </div>
 

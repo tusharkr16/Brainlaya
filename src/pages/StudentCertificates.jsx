@@ -1,102 +1,83 @@
 import { Link } from 'react-router-dom'
+import { Award, Printer } from 'lucide-react'
 import DashboardShell from '../components/DashboardShell'
 import { useMyEnrollments } from '../api/enrollments'
-import { LoadingState, ErrorState } from '../components/StateViews'
+import { useAuthStore } from '../store/authStore'
+import { LoadingState, ErrorState, EmptyState } from '../components/StateViews'
+import { PageHeader, btnPrimary } from '../components/DashboardParts'
 
-const IMG_BASE = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5001'
+const esc = (s = '') => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
-const THUMB_GRADIENTS = [
-  'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-  'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-  'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-  'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
-  'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
-]
-function thumbGrad(id) {
-  const i = id ? parseInt(id.slice(-2), 16) % THUMB_GRADIENTS.length : 0
-  return THUMB_GRADIENTS[i]
-}
-
-function AwardIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="8" r="6" />
-      <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
-    </svg>
-  )
-}
-function DownloadIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-  )
+// Opens the certificate alone in a new window so the browser can print it or save it as PDF.
+function printCertificate({ name, course, teacher, date, id }) {
+  const w = window.open('', '_blank', 'width=1100,height=800')
+  if (!w) return
+  w.document.write(`<!doctype html><title>Certificate – ${esc(course)}</title>
+<style>
+@page{size:A4 landscape;margin:0}body{margin:0;font-family:Georgia,serif;background:#f3efe6;color:#13203f}
+.c{box-sizing:border-box;width:297mm;height:210mm;padding:22mm;border:10mm solid #13203f;display:flex;flex-direction:column;justify-content:space-between}
+.k{font:14px ui-monospace,monospace;letter-spacing:.04em;color:#57524a}h1{font-weight:400;font-size:56px;margin:8mm 0 0}
+.n{font-size:40px;border-bottom:1px solid #13203f;display:inline-block;padding-bottom:4px}.r{display:flex;justify-content:space-between;align-items:flex-end;font-size:16px}
+</style><div class="c"><div><div class="k">Brainlaya · Certificate of completion</div><h1>${esc(course)}</h1></div>
+<div><div class="k">Awarded to</div><div class="n">${esc(name)}</div></div>
+<div class="r"><div>Taught by ${esc(teacher)}<br><span class="k">${esc(date)}</span></div><div class="k">ID ${esc(id)}</div></div></div>
+<script>window.onload=()=>window.print()</script>`)
+  w.document.close()
 }
 
 function StudentCertificates() {
+  const user = useAuthStore((s) => s.user)
   const { data, isPending, isError, error, refetch } = useMyEnrollments()
-  const enrollments = data?.data || []
-  const completed = enrollments.filter((e) => e.progress === 100)
+  const completed = (data?.data || []).filter((e) => e.progress === 100)
 
   return (
     <DashboardShell active="Certificates">
-      <div className="mb-7">
-        <h1 className="text-3xl font-extrabold text-on-surface">Certificates</h1>
-        <p className="mt-1 text-sm text-on-surface-variant">Your earned certificates for completed courses.</p>
-      </div>
-
+      <PageHeader title="Certificates" sub="Finish every lesson in a course to earn its certificate" />
       {isPending && <LoadingState />}
       {isError && <ErrorState message={error.message} onRetry={refetch} />}
+      {!isPending && !isError && completed.length === 0 && (
+        <EmptyState
+          title="No certificates yet"
+          description="Complete all lessons in a course and the certificate appears here"
+          action={<Link to="/student/courses" className={btnPrimary}>Continue learning</Link>}
+        />
+      )}
 
-      {!isPending && !isError && (
-        completed.length === 0 ? (
-          <div className="flex flex-col items-center rounded-2xl border border-surface-dim bg-surface-container-lowest py-20 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-50 text-amber-500">
-              <AwardIcon />
-            </div>
-            <p className="text-lg font-bold text-on-surface">No certificates yet</p>
-            <p className="mt-2 max-w-xs text-sm text-on-surface-variant">
-              Complete 100% of a course to earn your certificate. Keep learning!
-            </p>
-            <Link to="/student/courses" className="mt-6 rounded-xl bg-secondary px-6 py-2.5 text-sm font-bold text-white hover:bg-secondary-hover transition-colors">
-              Continue Learning
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {completed.map((e) => (
-              <div key={e.enrollmentId} className="group flex flex-col overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white shadow-sm">
-                <div className="relative h-32 overflow-hidden" style={{ background: thumbGrad(e.course._id) }}>
-                  {e.course.thumbnail && (
-                    <img src={`${IMG_BASE}${e.course.thumbnail}`} alt="" className="h-full w-full object-cover opacity-60" />
-                  )}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-amber-500 shadow-lg">
-                      <AwardIcon />
-                    </div>
-                  </div>
+      <div className="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+        {completed.map((e) => {
+          const cert = {
+            name: user?.name,
+            course: e.course.title,
+            teacher: e.course.teacherId?.name || 'your teacher',
+            date: new Date(e.enrolledAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }),
+            id: `BL-${e.enrollmentId.slice(-8).toUpperCase()}`,
+          }
+          return (
+            <article key={e.enrollmentId} className="overflow-hidden rounded-2xl border border-surface-dim bg-surface-container-lowest">
+              <div className="m-4 flex aspect-[297/170] flex-col justify-between border-[6px] border-ink bg-surface p-6 text-ink">
+                <div className="flex items-start justify-between">
+                  <p className="font-mono text-[11px] text-on-surface-variant">Brainlaya · Certificate of completion</p>
+                  <Award size={22} strokeWidth={1.25} className="text-saffron" aria-hidden="true" />
                 </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <span className="text-xs font-bold uppercase tracking-widest text-amber-600">{e.course.category}</span>
-                  <h3 className="mt-1 font-bold text-on-surface leading-snug line-clamp-2">{e.course.title}</h3>
-                  <p className="mt-1 text-xs text-on-surface-variant">
-                    Completed {new Date(e.enrolledAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
-                  </p>
-                  <div className="mt-auto pt-4 flex items-center gap-2">
-                    <button
-                      type="button"
-                      title="Certificate download coming soon"
-                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-white hover:bg-amber-600 transition-colors"
-                    >
-                      <DownloadIcon /> Download Certificate
-                    </button>
+                <p className="font-display text-[26px] leading-[1.15]">{cert.course}</p>
+                <div className="flex items-end justify-between text-sm">
+                  <div>
+                    <p className="font-mono text-[11px] text-on-surface-variant">Awarded to</p>
+                    <p className="font-display text-xl">{cert.name}</p>
                   </div>
+                  <p className="font-mono text-[11px] text-on-surface-variant">{cert.id}</p>
                 </div>
               </div>
-            ))}
-          </div>
-        )
-      )}
+              <div className="flex items-center justify-between border-t border-surface-dim px-5 py-3">
+                <p className="text-sm text-on-surface-variant">{cert.date}</p>
+                <button type="button" onClick={() => printCertificate(cert)} className="inline-flex h-9 items-center gap-2 rounded-lg border border-surface-dim px-3 text-sm text-on-surface hover:bg-surface-container-low">
+                  <Printer size={16} strokeWidth={1.5} aria-hidden="true" /> Print or save PDF
+                </button>
+              </div>
+            </article>
+          )
+        })}
+      </div>
     </DashboardShell>
   )
 }

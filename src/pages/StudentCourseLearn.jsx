@@ -1,12 +1,15 @@
+import { Check, ClipboardCheck, NotebookPen, Radio, Video } from 'lucide-react'
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import DashboardShell from '../components/DashboardShell'
 import LessonPlayer from '../components/LessonPlayer'
+import { isVideoFile } from '../lib/media'
 import { useCourse } from '../api/courses'
 import { useLessons } from '../api/lessons'
 import { useAssignments, useSubmitAssignment, useMySubmission } from '../api/assignments'
 import { useNote, useSaveNote } from '../api/notes'
 import { LoadingState } from '../components/StateViews'
+import { mediaUrl } from '../lib/media'
 
 function BookIcon() {
   return <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
@@ -35,14 +38,14 @@ function NotesTab({ lessons }) {
   const [selectedLesson, setSelectedLesson] = useState(lessons[0]?._id || null)
   if (!lessons.length) return (
     <div className="flex flex-col items-center py-16 text-center">
-      <span className="mb-3 text-4xl">📝</span>
-      <p className="font-semibold text-on-surface">No lessons yet</p>
+      <NotebookPen size={28} strokeWidth={1.25} className="mb-3 text-outline" aria-hidden="true" />
+      <p className="font-medium text-on-surface">No lessons yet</p>
     </div>
   )
   return (
     <div className="flex gap-5 max-w-4xl max-lg:flex-col">
       <div className="w-56 shrink-0 max-lg:w-full">
-        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-on-surface-variant">Lessons</p>
+        <p className="mb-2 text-xs font-medium text-on-surface-variant">Lessons</p>
         <ul className="space-y-1">
           {lessons.map((l, i) => (
             <li key={l._id}>
@@ -51,11 +54,11 @@ function NotesTab({ lessons }) {
                 onClick={() => setSelectedLesson(l._id)}
                 className={`w-full text-left rounded-xl px-3 py-2.5 text-sm transition-colors ${
                   selectedLesson === l._id
-                    ? 'bg-[#eaf1ff] font-semibold text-secondary'
+                    ? 'bg-[#eaf1ff] font-medium text-primary'
                     : 'text-on-surface-variant hover:bg-surface-container-low'
                 }`}
               >
-                <span className="font-bold mr-2">{i + 1}.</span>{l.title}
+                <span className="font-medium mr-2">{i + 1}.</span>{l.title}
               </button>
             </li>
           ))}
@@ -87,8 +90,8 @@ function NoteEditor({ lessonId }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-on-surface">Your notes for this lesson</p>
-        {saved && <span className="text-xs font-semibold text-green-600">Saved ✓</span>}
+        <p className="text-sm font-medium text-on-surface">Your notes for this lesson</p>
+        {saved && <span className="text-xs font-medium text-success">Saved</span>}
       </div>
       <textarea
         value={body}
@@ -102,9 +105,9 @@ function NoteEditor({ lessonId }) {
           type="button"
           onClick={handleSave}
           disabled={save.isPending}
-          className="rounded-xl bg-secondary px-5 py-2 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50 transition-all"
+          className="rounded-xl bg-primary px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50 transition-all"
         >
-          {save.isPending ? 'Saving…' : 'Save Notes'}
+          {save.isPending ? 'Saving…' : 'Save notes'}
         </button>
       </div>
     </div>
@@ -120,8 +123,8 @@ function AssignmentsTab({ courseId }) {
 
   if (!assignments.length) return (
     <div className="flex flex-col items-center py-16 text-center">
-      <span className="mb-3 text-4xl">📋</span>
-      <p className="font-semibold text-on-surface">No assignments yet</p>
+      <ClipboardCheck size={28} strokeWidth={1.25} className="mb-3 text-outline" aria-hidden="true" />
+      <p className="font-medium text-on-surface">No assignments yet</p>
       <p className="mt-1 text-sm text-on-surface-variant">Your teacher hasn't posted any assignments yet.</p>
     </div>
   )
@@ -145,18 +148,18 @@ function AssignmentCard({ assignment: a }) {
   return (
     <div className="rounded-2xl border border-surface-dim bg-surface-container-lowest overflow-hidden">
       <div className="flex items-start gap-4 p-5">
-        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${submission ? 'bg-green-50 text-green-700' : 'bg-blue-50 text-secondary'}`}>
+        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${submission ? 'bg-green-50 text-success' : 'bg-accent-design text-primary'}`}>
           <ClipboardIcon />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-3 flex-wrap">
-            <p className="font-semibold text-on-surface">{a.title}</p>
+            <p className="font-medium text-on-surface">{a.title}</p>
             {submission ? (
-              <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700">Submitted</span>
+              <span className="rounded-md bg-green-50 px-2 py-0.5 text-xs font-medium text-success">Submitted</span>
             ) : isOverdue ? (
-              <span className="rounded-full bg-red-50 border border-red-200 px-3 py-1 text-xs font-bold text-red-600">Overdue</span>
+              <span className="rounded-full bg-red-50 border border-red-200 px-3 py-1 text-xs font-medium text-red-600">Overdue</span>
             ) : (
-              <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-700">Pending</span>
+              <span className="rounded-md bg-saffron-soft px-2 py-0.5 text-xs font-medium text-on-saffron">Pending</span>
             )}
           </div>
           {a.description && <p className="mt-1 text-sm text-on-surface-variant">{a.description}</p>}
@@ -168,7 +171,7 @@ function AssignmentCard({ assignment: a }) {
               </strong></span>
             )}
             {submission?.score !== null && submission?.score !== undefined && (
-              <span className="text-green-700 font-semibold">Score: {submission.score}/{a.maxScore}</span>
+              <span className="text-success font-medium">Score: {submission.score}/{a.maxScore}</span>
             )}
           </div>
         </div>
@@ -177,11 +180,11 @@ function AssignmentCard({ assignment: a }) {
       {/* Submission area */}
       {submission ? (
         <div className="border-t border-surface-dim bg-surface-container-low px-5 py-4">
-          <p className="mb-2 text-xs font-bold uppercase tracking-widest text-on-surface-variant">Your Submission</p>
+          <p className="mb-2 text-xs font-medium text-on-surface-variant">Your submission</p>
           <p className="text-sm text-on-surface whitespace-pre-wrap">{submission.body}</p>
           {submission.feedback && (
-            <div className="mt-3 rounded-xl bg-blue-50 border border-blue-100 p-3">
-              <p className="text-xs font-bold text-secondary mb-1">Instructor Feedback</p>
+            <div className="mt-3 rounded-xl bg-accent-design border border-surface-dim p-3">
+              <p className="text-xs font-medium text-primary mb-1">Teacher feedback</p>
               <p className="text-sm text-on-surface">{submission.feedback}</p>
             </div>
           )}
@@ -192,7 +195,7 @@ function AssignmentCard({ assignment: a }) {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="text-sm font-semibold text-secondary hover:underline"
+              className="text-sm font-medium text-primary hover:underline"
             >
               Submit assignment →
             </button>
@@ -213,7 +216,7 @@ function AssignmentCard({ assignment: a }) {
                     setOpen(false)
                   }}
                   disabled={!text.trim() || submit.isPending}
-                  className="rounded-xl bg-secondary px-5 py-2 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50"
+                  className="rounded-xl bg-primary px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
                 >
                   {submit.isPending ? 'Submitting…' : 'Submit'}
                 </button>
@@ -235,35 +238,31 @@ function RecordingsTab({ lessons }) {
   const withRecordings = lessons.filter((l) => l.recordingLink)
   if (!withRecordings.length) return (
     <div className="flex flex-col items-center py-16 text-center">
-      <span className="mb-3 text-4xl">🎥</span>
-      <p className="font-semibold text-on-surface">No recordings yet</p>
-      <p className="mt-1 text-sm text-on-surface-variant max-w-xs">When your teacher uploads session recordings, they'll appear here.</p>
+      <Video size={28} strokeWidth={1.25} className="mb-3 text-outline" aria-hidden="true" />
+      <p className="font-medium text-on-surface">No recordings yet</p>
+      <p className="mt-1 text-sm text-on-surface-variant max-w-xs">Recordings of live classes appear here after each class</p>
     </div>
   )
   return (
-    <div className="max-w-2xl space-y-3">
-      {withRecordings.map((l, i) => (
-        <div key={l._id} className="flex items-start gap-4 rounded-2xl border border-surface-dim bg-surface-container-lowest p-5 hover:border-secondary/40 transition-all">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
-            <VideoIcon />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold text-on-surface">{l.title}</p>
+    <div className="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
+      {withRecordings.map((l) => (
+        <article key={l._id} className="overflow-hidden rounded-2xl border border-surface-dim bg-surface-container-lowest">
+          {isVideoFile(l.recordingLink) ? (
+            <video src={l.recordingLink} controls preload="metadata" className="aspect-video w-full bg-black" />
+          ) : (
+            <a href={l.recordingLink} target="_blank" rel="noopener noreferrer" className="flex aspect-video w-full items-center justify-center bg-ink text-sm text-on-ink hover:bg-ink-soft">
+              Open recording <ExternalIcon />
+            </a>
+          )}
+          <div className="p-4">
+            <p className="text-[15px] font-medium text-on-surface">{l.title}</p>
             {l.scheduledAt && (
-              <p className="mt-0.5 text-xs text-on-surface-variant">
-                Session: {new Date(l.scheduledAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+              <p className="mt-0.5 font-mono text-xs text-on-surface-variant">
+                Recorded {new Date(l.scheduledAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
               </p>
             )}
-            <a
-              href={l.recordingLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-700 hover:bg-purple-100 transition-colors"
-            >
-              <PlayIcon /> Watch Recording <ExternalIcon />
-            </a>
           </div>
-        </div>
+        </article>
       ))}
     </div>
   )
@@ -277,23 +276,23 @@ function OverviewTab({ course }) {
     <div className="max-w-2xl space-y-6">
       {course.thumbnail && (
         <div className="overflow-hidden rounded-2xl">
-          <img src={`${IMG_BASE}${course.thumbnail}`} alt={course.title} className="w-full object-cover max-h-56" />
+          <img src={mediaUrl(course.thumbnail)} alt={course.title} className="w-full object-cover max-h-56" />
         </div>
       )}
       <div>
-        <span className="text-xs font-bold uppercase tracking-widest text-secondary">{course.category}</span>
-        <h2 className="mt-1 text-2xl font-extrabold text-on-surface">{course.title}</h2>
+        <span className="text-xs font-medium text-primary">{course.category}</span>
+        <h2 className="mt-1 font-display text-[28px] leading-[1.15] font-normal text-on-surface">{course.title}</h2>
         {course.description && (
           <p className="mt-3 text-sm leading-relaxed text-on-surface-variant whitespace-pre-line">{course.description}</p>
         )}
       </div>
       {course.outcomes?.length > 0 && (
         <div className="rounded-2xl border border-surface-dim bg-surface-container-low p-5">
-          <h3 className="mb-3 font-bold text-on-surface">What you'll learn</h3>
+          <h3 className="mb-3 font-medium text-on-surface">What you'll learn</h3>
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {course.outcomes.map((o, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-on-surface-variant">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700 text-[10px] font-bold">✓</span>
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-100 text-success text-[10px] font-medium"><Check size={12} strokeWidth={2} /></span>
                 {o}
               </li>
             ))}
@@ -302,7 +301,7 @@ function OverviewTab({ course }) {
       )}
       {course.requirements?.length > 0 && (
         <div className="rounded-2xl border border-surface-dim p-5">
-          <h3 className="mb-3 font-bold text-on-surface">Requirements</h3>
+          <h3 className="mb-3 font-medium text-on-surface">Requirements</h3>
           <ul className="list-disc list-inside space-y-1 text-sm text-on-surface-variant">
             {course.requirements.map((r, i) => <li key={i}>{r}</li>)}
           </ul>
@@ -319,8 +318,8 @@ function LiveClassesTab({ lessons }) {
   if (!liveLessons.length && !always.length) {
     return (
       <div className="flex flex-col items-center py-16 text-center">
-        <span className="mb-3 text-4xl">📡</span>
-        <p className="font-semibold text-on-surface">No live classes scheduled yet</p>
+        <Radio size={28} strokeWidth={1.25} className="mb-3 text-outline" aria-hidden="true" />
+        <p className="font-medium text-on-surface">No live classes scheduled yet</p>
         <p className="mt-1 text-sm text-on-surface-variant">Your teacher will add live session details here.</p>
       </div>
     )
@@ -333,23 +332,23 @@ function LiveClassesTab({ lessons }) {
         const isLive = remaining <= 0
         return (
           <div key={l._id} className="flex items-start gap-4 rounded-2xl border border-surface-dim bg-surface-container-lowest p-5">
-            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${isLive ? 'bg-green-100 text-green-700' : 'bg-blue-50 text-secondary'}`}>
+            <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${isLive ? 'bg-green-100 text-success' : 'bg-accent-design text-primary'}`}>
               <VideoIcon />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-on-surface">{l.title}</p>
+              <p className="font-medium text-on-surface">{l.title}</p>
               <p className="mt-0.5 text-xs text-on-surface-variant">
                 {dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · {dt.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
               </p>
               <div className="mt-3">
                 {isLive ? (
                   <a href={l.meetingLink} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white"
-                    style={{ background: 'linear-gradient(135deg, #16a34a, #15803d)' }}>
-                    <PlayIcon /> Join Now <ExternalIcon />
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-saffron px-4 py-2 text-xs font-medium text-on-saffron"
+                    >
+                    <PlayIcon /> Join now <ExternalIcon />
                   </a>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-semibold text-amber-700">
+                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-saffron-soft border border-saffron/40 px-3 py-1.5 text-xs font-medium text-on-saffron">
                     Starts {remaining > 86400000 ? `in ${Math.floor(remaining / 86400000)}d` : remaining > 3600000 ? `in ${Math.floor(remaining / 3600000)}h` : `in ${Math.floor(remaining / 60000)}m`}
                   </span>
                 )}
@@ -360,13 +359,13 @@ function LiveClassesTab({ lessons }) {
       })}
       {always.map((l) => (
         <div key={l._id} className="flex items-start gap-4 rounded-2xl border border-surface-dim bg-surface-container-lowest p-5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-700"><VideoIcon /></div>
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-50 text-success"><VideoIcon /></div>
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-on-surface">{l.title}</p>
+            <p className="font-medium text-on-surface">{l.title}</p>
             <p className="mt-0.5 text-xs text-on-surface-variant">Always available</p>
             <a href={l.meetingLink} target="_blank" rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-green-50 border border-green-200 px-3 py-1.5 text-xs font-semibold text-green-700 hover:bg-green-100 transition-colors">
-              <PlayIcon /> Join Session <ExternalIcon />
+              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-green-50 border border-success/30 px-3 py-1.5 text-xs font-medium text-success hover:bg-green-100 transition-colors">
+              <PlayIcon /> Join class <ExternalIcon />
             </a>
           </div>
         </div>
@@ -378,7 +377,7 @@ function LiveClassesTab({ lessons }) {
 // ─── Main Page ────────────────────────────────────────────────────────────────
 const TABS = [
   { id: 'curriculum',  label: 'Curriculum',   icon: ListIcon },
-  { id: 'live',        label: 'Live Classes',  icon: VideoIcon },
+  { id: 'live',        label: 'Live classes',  icon: VideoIcon },
   { id: 'recordings',  label: 'Recordings',   icon: PlayIcon },
   { id: 'notes',       label: 'Notes',         icon: PenIcon },
   { id: 'assignments', label: 'Assignments',   icon: ClipboardIcon },
@@ -401,9 +400,9 @@ function StudentCourseLearn() {
   return (
     <DashboardShell active="My Learning">
       <div className="mb-5 flex items-center gap-2 text-sm text-on-surface-variant">
-        <Link to="/student/courses" className="hover:text-secondary transition-colors">My Learning</Link>
+        <Link to="/student/courses" className="hover:text-on-surface transition-colors">My learning</Link>
         <span>/</span>
-        <span className="text-on-surface font-semibold line-clamp-1">{course?.title || '…'}</span>
+        <span className="text-on-surface font-medium line-clamp-1">{course?.title || '…'}</span>
       </div>
 
       <div className="mb-6 flex gap-0 border-b border-surface-dim overflow-x-auto">
@@ -412,22 +411,22 @@ function StudentCourseLearn() {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`flex shrink-0 items-center gap-2 px-4 py-3 text-sm font-semibold transition-all border-b-2 -mb-px ${
+            className={`flex shrink-0 items-center gap-2 px-4 py-3 text-sm font-medium transition-all border-b-2 -mb-px ${
               tab === t.id
-                ? 'border-secondary text-secondary'
+                ? 'border-ink text-on-surface'
                 : 'border-transparent text-on-surface-variant hover:text-on-surface'
             }`}
           >
             <t.icon />
             {t.label}
             {t.id === 'live' && liveCount > 0 && (
-              <span className="rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-secondary">{liveCount}</span>
+              <span className="font-mono text-xs text-on-surface-variant">{liveCount}</span>
             )}
             {t.id === 'recordings' && recCount > 0 && (
-              <span className="rounded-full bg-purple-100 px-1.5 py-0.5 text-[10px] font-bold text-purple-700">{recCount}</span>
+              <span className="font-mono text-xs text-on-surface-variant">{recCount}</span>
             )}
             {t.id === 'assignments' && asmtCount > 0 && (
-              <span className="rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-700">{asmtCount}</span>
+              <span className="font-mono text-xs text-on-surface-variant">{asmtCount}</span>
             )}
           </button>
         ))}

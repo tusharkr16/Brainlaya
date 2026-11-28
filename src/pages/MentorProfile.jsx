@@ -1,41 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
+import { Clock, Languages, Mail, MapPin } from 'lucide-react'
 import { useTeacherProfile } from '../api/users'
 import { LoadingState, ErrorState } from '../components/StateViews'
-
-const IMG_BASE = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5001'
-
-function LocationIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.5C5 14.7 12 21 12 21Z" />
-      <circle cx="12" cy="9.5" r="2.5" />
-    </svg>
-  )
-}
-
-function LanguageIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z" />
-    </svg>
-  )
-}
-
-function MessageIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 5h16v11H8l-4 4V5Z" />
-    </svg>
-  )
-}
-
-const SUBJECT_COLORS = [
-  'bg-[#e5edfd] text-[#2563eb]',
-  'bg-[#dcede9] text-[#1d4e43]',
-  'bg-[#ede4fd] text-[#7c3aed]',
-  'bg-[#fbe2e8] text-[#be123c]',
-]
+import Avatar from '../components/Avatar'
+import CourseCard from '../components/CourseCard'
 
 function MentorProfile() {
   const { id } = useParams()
@@ -44,136 +12,90 @@ function MentorProfile() {
   if (isPending) return <div className="mx-auto max-w-5xl px-8 py-16"><LoadingState /></div>
   if (isError) return <div className="mx-auto max-w-5xl px-8 py-16"><ErrorState message={error.message} onRetry={refetch} /></div>
 
-  const mentor = data.data
+  const t = data.data
+  const courses = (t.courses || []).map((c) => ({ ...c, teacherId: { name: t.name, avatar: t.avatar } }))
 
   return (
-    <div className="bg-surface px-8 py-10 max-lg:px-5">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-6 flex flex-col gap-6 rounded-2xl border border-surface-dim bg-surface-container-lowest p-6 sm:flex-row sm:items-center">
-          {mentor.avatar ? (
-            <img src={`${IMG_BASE}${mentor.avatar}`} alt="" className="h-24 w-24 shrink-0 rounded-xl object-cover" />
-          ) : (
-            <span className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-accent-design text-3xl font-bold text-secondary">
-              {mentor.name?.[0]?.toUpperCase()}
-            </span>
-          )}
+    <div className="min-h-screen bg-surface">
+      <section className="bg-ink px-16 pt-12 pb-14 max-lg:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-8">
+          <Avatar src={t.avatar} name={t.name} size={112} className="ring-4 ring-ink-soft" />
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-extrabold text-on-surface">{mentor.name}</h1>
-            {mentor.headline && <p className="mt-0.5 font-semibold text-secondary">{mentor.headline}</p>}
-            {mentor.bio && <p className="mt-2 line-clamp-2 text-sm text-on-surface-variant">{mentor.bio}</p>}
-
-            <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-on-surface-variant">
-              {mentor.languages?.length > 0 && (
-                <span className="flex items-center gap-1.5">
-                  <LanguageIcon />
-                  {mentor.languages.join(', ')}
-                </span>
-              )}
-              {mentor.location && (
-                <span className="flex items-center gap-1.5">
-                  <LocationIcon />
-                  {mentor.location}
-                </span>
-              )}
+            <Link to="/mentors" className="text-sm text-on-ink-variant hover:text-white">Teachers</Link>
+            <h1 className="mt-2 font-display text-[44px] leading-[1.1] font-normal tracking-[-0.02em] text-white max-lg:text-[32px]">{t.name}</h1>
+            {t.headline && <p className="mt-2 text-lg text-on-ink">{t.headline}</p>}
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-on-ink-variant">
+              {t.location && <span className="flex items-center gap-1.5"><MapPin size={16} strokeWidth={1.5} />{t.location}</span>}
+              {t.languages?.length > 0 && <span className="flex items-center gap-1.5"><Languages size={16} strokeWidth={1.5} />{t.languages.join(', ')}</span>}
+              <span>{courses.length} {courses.length === 1 ? 'course' : 'courses'}</span>
             </div>
           </div>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="space-y-6">
-            {mentor.bio && (
-              <div className="rounded-2xl border border-surface-dim bg-surface-container-lowest p-6">
-                <h2 className="mb-3 text-lg font-bold text-on-surface">About Me</h2>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-on-surface-variant">{mentor.bio}</p>
-              </div>
-            )}
-
-            {mentor.subjects?.length > 0 && (
-              <div className="rounded-2xl border border-surface-dim bg-surface-container-lowest p-6">
-                <h2 className="mb-4 text-lg font-bold text-on-surface">Subjects Offered</h2>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {mentor.subjects.map((subject, i) => (
-                    <div key={subject} className={`rounded-xl p-4 ${SUBJECT_COLORS[i % SUBJECT_COLORS.length]}`}>
-                      <p className="font-bold">{subject}</p>
-                    </div>
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_300px] gap-10 px-16 py-12 max-lg:grid-cols-1 max-lg:px-6">
+        <div className="min-w-0 space-y-12">
+          {t.bio && (
+            <section>
+              <h2 className="font-display text-[28px] font-normal text-on-surface">About</h2>
+              <p className="mt-4 text-[17px] leading-[1.65] whitespace-pre-line text-on-surface">{t.bio}</p>
+              {t.subjects?.length > 0 && (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {t.subjects.map((s) => (
+                    <span key={s} className="rounded-md bg-surface-container-low px-2.5 py-1 text-sm text-on-surface-variant">{s}</span>
                   ))}
                 </div>
-              </div>
-            )}
+              )}
+            </section>
+          )}
 
-            {mentor.teachingExperience?.length > 0 && (
-              <div className="rounded-2xl border border-surface-dim bg-surface-container-lowest p-6">
-                <h2 className="mb-4 text-lg font-bold text-on-surface">Teaching Experience</h2>
-                <div className="space-y-5">
-                  {mentor.teachingExperience.map((entry, i) => (
-                    <div key={i} className="flex gap-4">
-                      <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${i === 0 ? 'bg-secondary' : 'bg-surface-dim'}`} />
-                      <div>
-                        <p className="font-bold text-on-surface">{entry.title}</p>
-                        <p className="text-sm font-semibold text-secondary">
-                          {entry.place} &bull; {entry.period}
-                        </p>
-                        {entry.description && (
-                          <p className="mt-1 text-sm text-on-surface-variant">{entry.description}</p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+          {courses.length > 0 && (
+            <section>
+              <h2 className="font-display text-[28px] font-normal text-on-surface">Courses</h2>
+              <div className="mt-5 grid grid-cols-2 gap-6 max-sm:grid-cols-1">
+                {courses.map((c) => <CourseCard key={c._id} course={c} />)}
               </div>
-            )}
+            </section>
+          )}
 
-            {mentor.courses?.length > 0 && (
-              <div className="rounded-2xl border border-surface-dim bg-surface-container-lowest p-6">
-                <h2 className="mb-4 text-lg font-bold text-on-surface">Courses by {mentor.name}</h2>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {mentor.courses.map((course) => (
-                    <Link
-                      key={course._id}
-                      to={`/courses/${course._id}`}
-                      className="flex gap-3 rounded-xl border border-surface-dim p-3 transition-shadow hover:shadow-[var(--shadow-card-md)]"
-                    >
-                      <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-accent-design">
-                        {course.thumbnail && <img src={`${IMG_BASE}${course.thumbnail}`} alt="" className="h-full w-full object-cover" />}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="line-clamp-2 text-sm font-semibold text-on-surface">{course.title}</p>
-                        <p className="mt-1 text-sm font-bold text-secondary">{course.price ? `$${course.price}` : 'Free'}</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-            {mentor.sessionRate != null && (
-              <div className="rounded-2xl border border-surface-dim bg-surface-container-lowest p-6 text-center">
-                <p className="text-sm text-on-surface-variant">Session Rate</p>
-                <p className="mt-1 text-3xl font-extrabold text-on-surface">
-                  ${mentor.sessionRate}
-                  <span className="text-base font-normal text-on-surface-variant">/hr</span>
-                </p>
-              </div>
-            )}
-
-            {mentor.availability && (
-              <div className="rounded-2xl border border-surface-dim bg-surface-container-lowest p-6">
-                <h3 className="mb-2 text-sm font-bold text-on-surface">Availability</h3>
-                <p className="text-sm whitespace-pre-line text-on-surface-variant">{mentor.availability}</p>
-              </div>
-            )}
-
-            <a
-              href={`mailto:${mentor.email}`}
-              className="flex items-center justify-center gap-2 rounded-xl bg-secondary py-3 text-sm font-bold text-white transition-colors hover:bg-secondary-hover"
-            >
-              <MessageIcon />
-              Message Mentor
-            </a>
-          </div>
+          {t.teachingExperience?.length > 0 && (
+            <section>
+              <h2 className="font-display text-[28px] font-normal text-on-surface">Experience</h2>
+              <ol className="mt-5 border-l border-surface-dim">
+                {t.teachingExperience.map((e, i) => (
+                  <li key={i} className="relative pb-6 pl-6 last:pb-0">
+                    <span className={`absolute top-1.5 -left-[5px] h-2.5 w-2.5 rounded-full ${i === 0 ? 'bg-saffron' : 'bg-surface-dim'}`} />
+                    <p className="font-medium text-on-surface">{e.title} · {e.place}</p>
+                    <p className="font-mono text-xs text-on-surface-variant">{e.period}</p>
+                    {e.description && <p className="mt-1 text-[15px] text-on-surface-variant">{e.description}</p>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </div>
+
+        <aside className="space-y-4 self-start lg:sticky lg:top-24">
+          {t.sessionRate != null && (
+            <div className="rounded-2xl border border-surface-dim bg-surface-container-lowest p-6">
+              <p className="text-sm text-on-surface-variant">One-to-one sessions</p>
+              <p className="mt-1 font-display text-[36px] leading-none text-on-surface">
+                ${t.sessionRate}<span className="font-sans text-base text-on-surface-variant"> /hr</span>
+              </p>
+              {t.availability && (
+                <p className="mt-4 flex gap-2 text-sm text-on-surface-variant">
+                  <Clock size={16} strokeWidth={1.5} className="mt-0.5 shrink-0" />
+                  {t.availability}
+                </p>
+              )}
+            </div>
+          )}
+          {t.email && (
+            <a href={`mailto:${t.email}`} className="flex h-11 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-white hover:bg-primary-hover">
+              <Mail size={16} strokeWidth={1.5} /> Email {t.name.split(' ')[0]}
+            </a>
+          )}
+        </aside>
       </div>
     </div>
   )

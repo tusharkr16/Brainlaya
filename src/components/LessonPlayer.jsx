@@ -1,208 +1,181 @@
 import { useEffect, useState } from 'react'
+import { Check, ExternalLink, Lock, PlayCircle, Radio, Video } from 'lucide-react'
 import { useCourse } from '../api/courses'
 import { useLessons, useCompleteLesson } from '../api/lessons'
+import { isVideoFile, mediaUrl } from '../lib/media'
 import { LoadingState, ErrorState, EmptyState } from './StateViews'
 
-function CheckIcon() {
-  return (
-    <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m4 10 4 4 8-8" />
-    </svg>
-  )
-}
-function PlayIcon() {
-  return <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>
-}
-function VideoIcon() {
-  return <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="2" y="6" width="14" height="12" rx="2" /><path d="m22 8-6 4 6 4V8Z" /></svg>
-}
-function LockIcon() {
-  return <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
-}
-function ExternalIcon() {
-  return <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" /></svg>
+const OPENS_BEFORE_MS = 15 * 60000
+
+function countdown(ms) {
+  const s = Math.ceil(ms / 1000)
+  const d = Math.floor(s / 86400)
+  const h = Math.floor((s % 86400) / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  if (d > 0) return `${d}d ${h}h`
+  if (h > 0) return `${h}h ${m}m`
+  return `${m}m ${s % 60}s`
 }
 
-function formatCountdown(ms) {
-  if (ms <= 0) return null
-  const totalSecs = Math.ceil(ms / 1000)
-  const days  = Math.floor(totalSecs / 86400)
-  const hours = Math.floor((totalSecs % 86400) / 3600)
-  const mins  = Math.floor((totalSecs % 3600) / 60)
-  const secs  = totalSecs % 60
-  if (days > 0)  return `Starts in ${days}d ${hours}h`
-  if (hours > 0) return `Starts in ${hours}h ${mins}m`
-  if (mins > 0)  return `Starts in ${mins}m ${secs}s`
-  return `Starts in ${secs}s`
-}
-
-// Join button — disabled with live countdown until scheduledAt, then becomes a link.
+// Join button unlocks 15 minutes before the class and ticks down until then.
 function JoinButton({ meetingLink, scheduledAt }) {
   const [now, setNow] = useState(Date.now())
-
   useEffect(() => {
-    // Tick every second while within 1 hour of the session; every 30s otherwise.
-    const scheduled = new Date(scheduledAt).getTime()
-    const tick = () => {
-      const remaining = scheduled - Date.now()
-      setNow(Date.now())
-      timer = setTimeout(tick, remaining > 0 && remaining < 3_600_000 ? 1000 : 30_000)
-    }
-    let timer = setTimeout(tick, 0)
-    return () => clearTimeout(timer)
-  }, [scheduledAt])
-
-  const scheduled = new Date(scheduledAt).getTime()
-  const remaining = scheduled - now
-  const isLive = remaining <= 0
-  const countdown = formatCountdown(remaining)
-
-  if (isLive) {
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  const start = new Date(scheduledAt).getTime()
+  const remaining = start - OPENS_BEFORE_MS - now
+  if (remaining <= 0) {
     return (
-      <a
-        href={meetingLink}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white transition-all hover:-translate-y-0.5 hover:shadow-lg"
-        style={{ background: 'linear-gradient(135deg, #16a34a, #15803d)', boxShadow: '0 4px 12px rgba(22,163,74,0.35)' }}
-      >
-        <PlayIcon /> Join Live Session <ExternalIcon />
+      <a href={meetingLink} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-lg bg-saffron px-4 text-sm font-medium text-on-saffron">
+        <Radio size={16} strokeWidth={1.5} aria-hidden="true" /> Join live class <ExternalLink size={14} strokeWidth={1.5} aria-hidden="true" />
       </a>
     )
   }
-
   return (
-    <div className="flex flex-col gap-1.5">
-      <div
-        className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-xs font-semibold text-gray-400"
-        title={`Session starts at ${new Date(scheduledAt).toLocaleString()}`}
-      >
-        <LockIcon />
-        <span>Join Live Session</span>
-        <span className="ml-1 rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">
-          {countdown}
-        </span>
-      </div>
-      <p className="text-[11px] text-on-surface-variant">
-        Unlocks at {new Date(scheduledAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
-      </p>
+    <div className="inline-flex h-10 items-center gap-2 rounded-lg border border-surface-dim bg-surface px-4 text-sm text-on-surface-variant">
+      <Lock size={14} strokeWidth={1.5} aria-hidden="true" />
+      Join opens in <span className="font-mono tabular-nums text-on-surface">{countdown(remaining)}</span>
     </div>
   )
 }
 
-// Shared by the student's real "My Learning" page and the teacher's
-// read-only course preview — same lesson list and layout either way, just
-// without the mark-complete affordance (and without a progress bar that
-// would be meaningless for a non-enrolled teacher) when readOnly.
+function Media({ lesson, poster }) {
+  const url = lesson.recordingLink || lesson.videoLink
+  if (url && isVideoFile(url)) {
+    return <video key={url} src={url} poster={poster} controls preload="metadata" className="aspect-video w-full rounded-2xl bg-black" />
+  }
+  if (url) {
+    return (
+      <a href={url} target="_blank" rel="noopener noreferrer" className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-2xl bg-ink text-on-ink hover:bg-ink-soft">
+        <PlayCircle size={40} strokeWidth={1.25} aria-hidden="true" />
+        <span className="text-sm">Open video in a new tab</span>
+      </a>
+    )
+  }
+  return (
+    <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-2xl bg-ink px-6 text-center text-on-ink">
+      <Video size={36} strokeWidth={1.25} aria-hidden="true" />
+      <span className="text-sm text-on-ink-variant">
+        {lesson.scheduledAt ? `Live class on ${new Date(lesson.scheduledAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}. The recording appears here afterwards.` : 'Reading lesson'}
+      </span>
+    </div>
+  )
+}
+
+// Shared by the student's "My learning" page and the teacher's read-only preview.
 function LessonPlayer({ courseId, readOnly = false }) {
   const { data: courseData } = useCourse(courseId)
   const { data, isPending, isError, error, refetch } = useLessons(courseId)
   const completeLesson = useCompleteLesson(courseId)
+  const [selectedId, setSelectedId] = useState(null)
 
+  const course = courseData?.data
   const lessons = data?.data || []
   const completedCount = lessons.filter((l) => l.completed).length
   const progress = lessons.length ? Math.round((completedCount / lessons.length) * 100) : 0
+  // Resume: open on the first unfinished lesson unless the student picked one.
+  const current = lessons.find((l) => l._id === selectedId) || lessons.find((l) => !l.completed) || lessons[0]
+  const index = lessons.indexOf(current)
+  const nextLesson = lessons[index + 1]
+
+  const completeAndNext = () => {
+    if (!current.completed) completeLesson.mutate(current._id)
+    if (nextLesson) setSelectedId(nextLesson._id)
+  }
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-3xl font-extrabold text-on-surface">{courseData?.data?.title || 'Course'}</h1>
-        {readOnly ? (
-          <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-accent-design px-3 py-1.5 text-xs font-semibold text-secondary">
-            Preview mode — this is what an enrolled student sees
-          </p>
-        ) : (
-          <div className="mt-3 flex items-center gap-3">
-            <div className="h-2 w-64 max-w-full overflow-hidden rounded-full bg-surface-container-high">
-              <div className="h-full rounded-full bg-secondary transition-all" style={{ width: `${progress}%` }} />
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-[32px] leading-[1.15] font-normal tracking-[-0.01em] text-on-surface">{course?.title || 'Course'}</h1>
+          {readOnly ? (
+            <p className="mt-2 text-sm text-on-surface-variant">Preview of what an enrolled student sees</p>
+          ) : (
+            <div className="mt-3 flex items-center gap-3">
+              <div className="h-1.5 w-56 overflow-hidden rounded-full bg-surface-container-high">
+                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} />
+              </div>
+              <span className="font-mono text-xs text-on-surface-variant tabular-nums">
+                {completedCount}/{lessons.length} lessons · {progress}%
+              </span>
             </div>
-            <span className="text-sm font-semibold text-on-surface-variant">{progress}% complete</span>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {isPending && <LoadingState />}
       {isError && <ErrorState message={error.message} onRetry={refetch} />}
 
-      {!isPending && !isError && (
-        lessons.length === 0 ? (
-          <EmptyState title="No lessons published yet" description="Check back soon." />
-        ) : (
-          <ul className="divide-y divide-surface-dim rounded-xl border border-surface-dim bg-surface-container-lowest">
-            {lessons.map((lesson, i) => (
-              <li key={lesson._id} className="flex items-start gap-4 p-5">
-                {/* Completion toggle */}
-                {readOnly ? (
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-surface-dim text-xs font-bold text-on-surface-variant">
-                    {i + 1}
-                  </span>
-                ) : (
+      {!isPending && !isError && lessons.length === 0 && <EmptyState title="No lessons published yet" description="Check back soon" />}
+
+      {!isPending && !isError && current && (
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <section className="min-w-0">
+            <Media lesson={current} poster={mediaUrl(course?.thumbnail)} />
+            <div className="mt-5 rounded-2xl border border-surface-dim bg-surface-container-lowest p-6">
+              <p className="font-mono text-xs text-outline">Lesson {String(index + 1).padStart(2, '0')}</p>
+              <h2 className="mt-1 text-xl font-medium text-on-surface">{current.title}</h2>
+              {current.content && <p className="mt-3 text-[15px] leading-[1.6] whitespace-pre-line text-on-surface-variant">{current.content}</p>}
+
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                {current.meetingLink && current.scheduledAt && new Date(current.scheduledAt) > Date.now() - 2 * 3600000 && (
+                  <JoinButton meetingLink={current.meetingLink} scheduledAt={current.scheduledAt} />
+                )}
+                {!readOnly && (
                   <button
                     type="button"
-                    onClick={() => !lesson.completed && completeLesson.mutate(lesson._id)}
-                    disabled={lesson.completed || completeLesson.isPending}
-                    aria-label={lesson.completed ? 'Completed' : 'Mark complete'}
-                    className={
-                      lesson.completed
-                        ? 'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-green text-white'
-                        : 'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-surface-dim text-transparent transition-colors hover:border-secondary'
-                    }
+                    onClick={completeAndNext}
+                    disabled={completeLesson.isPending || (current.completed && !nextLesson)}
+                    className="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
                   >
-                    <CheckIcon />
+                    <Check size={16} strokeWidth={1.5} aria-hidden="true" />
+                    {current.completed ? (nextLesson ? 'Next lesson' : 'Completed') : nextLesson ? 'Mark complete and continue' : 'Mark complete'}
                   </button>
                 )}
+              </div>
+              {!readOnly && completeLesson.error && <p role="alert" className="mt-3 text-sm text-error">{completeLesson.error.message}</p>}
+            </div>
+          </section>
 
-                {/* Lesson body */}
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-on-surface">
-                    {readOnly ? lesson.title : `${i + 1}. ${lesson.title}`}
-                  </p>
-
-                  {/* Video / resource link */}
-                  {lesson.videoLink && (
-                    <a
-                      href={lesson.videoLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100"
+          <aside className="self-start overflow-hidden rounded-2xl border border-surface-dim bg-surface-container-lowest">
+            <p className="border-b border-surface-dim px-5 py-4 text-base font-medium text-on-surface">Lessons</p>
+            <ol className="max-h-[560px] overflow-y-auto">
+              {lessons.map((l, i) => {
+                const active = l._id === current._id
+                const upcoming = l.scheduledAt && new Date(l.scheduledAt) > Date.now()
+                return (
+                  <li key={l._id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(l._id)}
+                      aria-current={active ? 'true' : undefined}
+                      className={`flex w-full items-center gap-3 px-5 py-3 text-left transition-colors ${active ? 'bg-accent-design' : 'hover:bg-surface'}`}
                     >
-                      <VideoIcon /> Watch / View Resource <ExternalIcon />
-                    </a>
-                  )}
-
-                  {/* Text content */}
-                  {lesson.content && (
-                    <p className="mt-2 whitespace-pre-line text-sm text-on-surface-variant">{lesson.content}</p>
-                  )}
-
-                  {/* Live session join button */}
-                  {lesson.meetingLink && lesson.scheduledAt && (
-                    <div className="mt-3">
-                      <JoinButton meetingLink={lesson.meetingLink} scheduledAt={lesson.scheduledAt} />
-                    </div>
-                  )}
-
-                  {/* Meeting link without a scheduled time — always accessible */}
-                  {lesson.meetingLink && !lesson.scheduledAt && (
-                    <a
-                      href={lesson.meetingLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 transition-colors hover:bg-green-100"
-                    >
-                      <PlayIcon /> Join Session <ExternalIcon />
-                    </a>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )
-      )}
-      {!readOnly && completeLesson.error && (
-        <p role="alert" className="mt-4 rounded-lg bg-error/10 px-4 py-2.5 text-sm font-medium text-error">
-          {completeLesson.error.message}
-        </p>
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] ${
+                          l.completed ? 'bg-success text-white' : active ? 'bg-primary text-white' : 'border border-surface-dim font-mono text-on-surface-variant'
+                        }`}
+                      >
+                        {l.completed ? <Check size={14} strokeWidth={2} /> : i + 1}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block truncate text-sm ${active ? 'font-medium text-on-surface' : 'text-on-surface'}`}>{l.title}</span>
+                        {upcoming && (
+                          <span className="font-mono text-[11px] text-on-saffron">
+                            Live {new Date(l.scheduledAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+                          </span>
+                        )}
+                        {l.recordingLink && <span className="text-[11px] text-on-surface-variant">Recording</span>}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+          </aside>
+        </div>
       )}
     </div>
   )

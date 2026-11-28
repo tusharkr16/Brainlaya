@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BrandMark } from '../components/icons'
 import { authApi } from '../lib/authApi'
 import { useAuthStore } from '../store/authStore'
+import hero from '../assets/hero.jpg'
 
 const HOME_BY_ROLE = { teacher: '/teacher', student: '/student' }
 
@@ -30,30 +30,30 @@ function Signup() {
     }
   }
 
+  const field = 'h-11 w-full rounded-lg border border-surface-dim bg-surface-container-lowest px-3 text-[15px] text-on-surface outline-none placeholder:text-outline focus:border-primary'
+
   return (
-    <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-2">
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-green px-12 py-14 text-white lg:flex">
-        <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-secondary/30 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-accent-marketing/20 blur-3xl" />
-
-        <BrandMark />
-
+    <div className="flex min-h-[calc(100vh-4rem)] bg-surface">
+      <aside className="relative hidden w-[46%] flex-col justify-end overflow-hidden bg-ink p-14 lg:flex">
+        <img src={hero} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />
         <div className="relative">
-          <h1 className="text-4xl leading-tight font-extrabold">Start Your Learning Journey</h1>
-          <p className="mt-4 max-w-sm text-base text-white/80">
-            Create a free account to unlock every course, mentor, and skill track on Brainlaya.
+          <p className="font-display text-[44px] leading-[1.1] text-white">{role === 'teacher' ? 'Teach live, keep every class recorded.' : 'Learn live with a real teacher.'}</p>
+          <p className="mt-4 max-w-md text-lg leading-[1.6] text-on-ink">
+            {role === 'teacher'
+              ? 'Build a course, schedule classes and grade assignments in one place. An admin reviews each course before it goes live.'
+              : 'Join scheduled classes, catch up on recordings and keep your notes and assignments next to each lesson.'}
           </p>
         </div>
+      </aside>
 
-        <p className="relative text-sm text-white/60">Trusted by learners across 40+ countries</p>
-      </div>
+      <main className="flex flex-1 items-center justify-center px-6 py-12">
+        <div className="w-full max-w-sm">
+          <h1 className="font-display text-[36px] leading-[1.1] font-normal text-on-surface">Create your account</h1>
+          <p className="mt-2 text-[15px] text-on-surface-variant">
+            Already have one? <Link to="/login" className="text-primary hover:underline">Log in</Link>
+          </p>
 
-      <div className="flex items-center justify-center bg-surface px-6 py-16">
-        <div className="w-full max-w-md rounded-2xl border border-surface-dim bg-surface-container-lowest p-8 shadow-[var(--shadow-card-sm)]">
-          <h2 className="mb-2 text-3xl font-extrabold text-on-surface">Create your account</h2>
-          <p className="mb-6 text-sm text-on-surface-variant">It only takes a minute to get started.</p>
-
-          <div className="mb-6 grid grid-cols-2 gap-2 rounded-xl border border-surface-dim bg-surface-container-low p-1">
+          <div className="mt-8 grid grid-cols-2 gap-1 rounded-lg border border-surface-dim bg-surface-container-lowest p-1" role="radiogroup" aria-label="Account type">
             {[
               { key: 'student', label: 'I want to learn' },
               { key: 'teacher', label: 'I want to teach' },
@@ -61,89 +61,37 @@ function Signup() {
               <button
                 key={opt.key}
                 type="button"
+                role="radio"
+                aria-checked={role === opt.key}
                 onClick={() => setRole(opt.key)}
-                className={
-                  role === opt.key
-                    ? 'rounded-lg bg-secondary py-2.5 text-sm font-bold text-white transition-colors'
-                    : 'rounded-lg py-2.5 text-sm font-semibold text-on-surface-variant transition-colors hover:text-on-surface'
-                }
+                className={`h-9 rounded-md text-sm transition-colors ${role === opt.key ? 'bg-ink font-medium text-white' : 'text-on-surface-variant hover:text-on-surface'}`}
               >
                 {opt.label}
               </button>
             ))}
           </div>
 
-          {error && (
-            <p role="alert" className="mb-4 rounded-lg bg-error/10 px-4 py-2.5 text-sm font-medium text-error">
-              {error}
-            </p>
-          )}
+          {error && <p role="alert" className="mt-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-error">{error}</p>}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-xs font-medium tracking-wide text-on-surface-variant uppercase">
-                Full name
-              </span>
-              <input
-                type="text"
-                required
-                minLength={2}
-                autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Jane Doe"
-                className="rounded-xl border border-surface-dim bg-surface-container-low px-4 py-3 text-sm text-on-surface outline-none placeholder:text-on-surface-variant focus:border-secondary"
-              />
+          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+            <label className="block text-sm text-on-surface-variant">
+              Full name
+              <input type="text" required minLength={2} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Jane Doe" className={`${field} mt-1.5`} />
             </label>
-
-            <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-xs font-medium tracking-wide text-on-surface-variant uppercase">
-                Email
-              </span>
-              <input
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="rounded-xl border border-surface-dim bg-surface-container-low px-4 py-3 text-sm text-on-surface outline-none placeholder:text-on-surface-variant focus:border-secondary"
-              />
+            <label className="block text-sm text-on-surface-variant">
+              Email
+              <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={`${field} mt-1.5`} />
             </label>
-
-            <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-xs font-medium tracking-wide text-on-surface-variant uppercase">
-                Password
-              </span>
-              <input
-                type="password"
-                required
-                minLength={8}
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
-                className="rounded-xl border border-surface-dim bg-surface-container-low px-4 py-3 text-sm text-on-surface outline-none placeholder:text-on-surface-variant focus:border-secondary"
-              />
+            <label className="block text-sm text-on-surface-variant">
+              Password
+              <input type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" className={`${field} mt-1.5`} />
             </label>
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className="mt-2 rounded-lg bg-secondary py-3 text-sm font-bold text-white transition-colors hover:bg-secondary-hover disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {submitting ? 'Creating account…' : 'Create Account'}
+            <button type="submit" disabled={submitting} className="mt-2 h-11 rounded-lg bg-primary text-[15px] font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-60">
+              {submitting ? 'Creating account' : 'Create account'}
             </button>
           </form>
-
-          <p className="mt-6 text-center text-sm text-on-surface-variant">
-            Already have an account?{' '}
-            <Link to="/login" className="font-semibold text-secondary">
-              Log in
-            </Link>
-          </p>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import DashboardShell from '../components/DashboardShell'
+import Avatar from '../components/Avatar'
 import { Modal } from '@/components/ui/modal'
 import {
   useAdminUsers,
@@ -28,7 +29,7 @@ function CreateUserModal({ onClose }) {
 
   return (
     <Modal open onClose={onClose} className="max-w-md p-7">
-      <h3 className="mb-5 text-xl font-bold text-on-surface">Add a user</h3>
+      <h3 className="mb-5 text-xl font-medium text-on-surface">Add a user</h3>
       {createUser.error && <p className="mb-4 rounded-lg bg-error/10 px-4 py-2.5 text-sm font-medium text-error">{createUser.error.message}</p>}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         <input
@@ -38,7 +39,7 @@ function CreateUserModal({ onClose }) {
           placeholder="Full name"
           value={form.name}
           onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-secondary"
+          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
         />
         <input
           type="email"
@@ -46,7 +47,7 @@ function CreateUserModal({ onClose }) {
           placeholder="Email address"
           value={form.email}
           onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-secondary"
+          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
         />
         <input
           type="password"
@@ -55,12 +56,12 @@ function CreateUserModal({ onClose }) {
           placeholder="Password (min 8 characters)"
           value={form.password}
           onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-secondary"
+          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
         />
         <select
           value={form.role}
           onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
-          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-secondary"
+          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
         >
           {ROLE_OPTIONS.map((r) => (
             <option key={r} value={r}>
@@ -71,9 +72,9 @@ function CreateUserModal({ onClose }) {
         <button
           type="submit"
           disabled={createUser.isPending}
-          className="rounded-lg bg-secondary py-2.5 text-sm font-bold text-white transition-colors hover:bg-secondary-hover disabled:opacity-50"
+          className="rounded-lg bg-primary py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
         >
-          {createUser.isPending ? 'Creating…' : 'Create User'}
+          {createUser.isPending ? 'Creating…' : 'Create user'}
         </button>
       </form>
     </Modal>
@@ -101,7 +102,7 @@ function EditUserModal({ user, onClose }) {
 
   return (
     <Modal open onClose={onClose} className="max-w-md p-7">
-      <h3 className="mb-1 text-xl font-bold text-on-surface">Edit user</h3>
+      <h3 className="mb-1 text-xl font-medium text-on-surface">Edit user</h3>
       <p className="mb-5 text-sm text-on-surface-variant">Update details, or set a new password.</p>
       {error && <p className="mb-4 rounded-lg bg-error/10 px-4 py-2.5 text-sm font-medium text-error">{error.message}</p>}
       {saved && <p className="mb-4 rounded-lg bg-brand-green/10 px-4 py-2.5 text-sm font-medium text-brand-green">Saved.</p>}
@@ -111,14 +112,14 @@ function EditUserModal({ user, onClose }) {
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-secondary"
+          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
         />
         <input
           type="email"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-secondary"
+          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
         />
         <input
           type="password"
@@ -126,14 +127,14 @@ function EditUserModal({ user, onClose }) {
           placeholder="New password (leave blank to keep current)"
           value={password}
           onChange={(e) => setPasswordValue(e.target.value)}
-          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-secondary"
+          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
         />
         <button
           type="submit"
           disabled={updateUser.isPending || setPassword.isPending}
-          className="rounded-lg bg-secondary py-2.5 text-sm font-bold text-white transition-colors hover:bg-secondary-hover disabled:opacity-50"
+          className="rounded-lg bg-primary py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
         >
-          {updateUser.isPending || setPassword.isPending ? 'Saving…' : 'Save Changes'}
+          {updateUser.isPending || setPassword.isPending ? 'Saving…' : 'Save changes'}
         </button>
       </form>
     </Modal>
@@ -152,10 +153,10 @@ function DeleteUserModal({ user, onClose }) {
 
   return (
     <Modal open onClose={onClose} className="max-w-md p-7">
-      <h3 className="mb-1 text-xl font-bold text-on-surface">Delete this user</h3>
+      <h3 className="mb-1 text-xl font-medium text-on-surface">Delete this user</h3>
       <p className="mb-5 text-sm text-on-surface-variant">
         This permanently deletes <strong>{user.name}</strong>&apos;s account. This cannot be undone. Type{' '}
-        <span className="font-mono font-bold text-on-surface">{user.email}</span> to confirm.
+        <span className="font-mono font-medium text-on-surface">{user.email}</span> to confirm.
       </p>
       {deleteUser.error && <p className="mb-4 rounded-lg bg-error/10 px-4 py-2.5 text-sm font-medium text-error">{deleteUser.error.message}</p>}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
@@ -166,14 +167,14 @@ function DeleteUserModal({ user, onClose }) {
           placeholder={user.email}
           value={confirmEmail}
           onChange={(e) => setConfirmEmail(e.target.value)}
-          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-secondary"
+          className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
         />
         <button
           type="submit"
           disabled={!matches || deleteUser.isPending}
-          className="rounded-lg bg-error px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-error/90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-error px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-error/90 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {deleteUser.isPending ? 'Deleting…' : 'Delete User'}
+          {deleteUser.isPending ? 'Deleting…' : 'Delete user'}
         </button>
       </form>
     </Modal>
@@ -196,24 +197,24 @@ function ResetUserModal({ user, onClose }) {
     <Modal open onClose={onClose} className="max-w-md p-7">
       {result ? (
         <div>
-          <h3 className="mb-2 text-xl font-bold text-on-surface">Reset complete</h3>
+          <h3 className="mb-2 text-xl font-medium text-on-surface">Reset complete</h3>
           <p className="mb-4 text-sm text-on-surface-variant">
             {user.name}&apos;s password was changed and every session was revoked. Share this temporary password securely —
             it won&apos;t be shown again.
           </p>
-          <p className="select-all rounded-lg border border-surface-dim bg-surface-container-low px-4 py-3 text-center font-mono text-sm font-bold text-on-surface">
+          <p className="select-all rounded-lg border border-surface-dim bg-surface-container-low px-4 py-3 text-center font-mono text-sm font-medium text-on-surface">
             {result}
           </p>
-          <button type="button" onClick={onClose} className="mt-5 w-full rounded-lg bg-secondary py-2.5 text-sm font-bold text-white hover:bg-secondary-hover">
+          <button type="button" onClick={onClose} className="mt-5 w-full rounded-lg bg-primary py-2.5 text-sm font-medium text-white hover:bg-primary-hover">
             Done
           </button>
         </div>
       ) : (
         <div>
-          <h3 className="mb-1 text-xl font-bold text-on-surface">Reset this user</h3>
+          <h3 className="mb-1 text-xl font-medium text-on-surface">Reset this user</h3>
           <p className="mb-5 text-sm text-on-surface-variant">
             This sets a new temporary password for <strong>{user.name}</strong> and signs them out everywhere. It does not
-            touch their courses or enrollments. Type <span className="font-mono font-bold text-on-surface">{user.email}</span> to confirm.
+            touch their courses or enrollments. Type <span className="font-mono font-medium text-on-surface">{user.email}</span> to confirm.
           </p>
           {resetUser.error && <p className="mb-4 rounded-lg bg-error/10 px-4 py-2.5 text-sm font-medium text-error">{resetUser.error.message}</p>}
           <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
@@ -224,14 +225,14 @@ function ResetUserModal({ user, onClose }) {
               placeholder={user.email}
               value={confirmEmail}
               onChange={(e) => setConfirmEmail(e.target.value)}
-              className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-secondary"
+              className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
             />
             <button
               type="submit"
               disabled={!matches || resetUser.isPending}
-              className="rounded-lg bg-error px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-error/90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-error px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-error/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {resetUser.isPending ? 'Resetting…' : 'Reset User'}
+              {resetUser.isPending ? 'Resetting…' : 'Reset user'}
             </button>
           </form>
         </div>
@@ -262,19 +263,19 @@ function AdminUsers() {
     <DashboardShell active="Users">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-on-surface">Users</h1>
-          <p className="mt-1 text-on-surface-variant">Manage teachers, students, and admins.</p>
+          <h1 className="font-display text-[36px] leading-[1.1] font-normal tracking-[-0.02em] text-on-surface">Users</h1>
+          <p className="mt-2 text-[15px] text-on-surface-variant">{meta ? `${meta.total} people` : 'Teachers, students and admins'}</p>
         </div>
         <div className="flex gap-3">
           <input
             type="text"
-            placeholder="Search name or email..."
+            placeholder="Search name or email"
             value={q}
             onChange={(e) => {
               setPage(1)
               setQ(e.target.value)
             }}
-            className="rounded-lg border border-surface-dim bg-surface-container-lowest px-4 py-2.5 text-sm outline-none focus:border-secondary"
+            className="rounded-lg border border-surface-dim bg-surface-container-lowest px-4 py-2.5 text-sm outline-none focus:border-primary"
           />
           <select
             value={role}
@@ -282,7 +283,7 @@ function AdminUsers() {
               setPage(1)
               setRole(e.target.value)
             }}
-            className="rounded-lg border border-surface-dim bg-surface-container-lowest px-4 py-2.5 text-sm outline-none focus:border-secondary"
+            className="rounded-lg border border-surface-dim bg-surface-container-lowest px-4 py-2.5 text-sm outline-none focus:border-primary"
           >
             <option value="">All roles</option>
             {ROLE_OPTIONS.map((r) => (
@@ -294,9 +295,9 @@ function AdminUsers() {
           <button
             type="button"
             onClick={() => setCreating(true)}
-            className="rounded-lg bg-secondary px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-secondary-hover"
+            className="rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover"
           >
-            + Add User
+            Add user
           </button>
         </div>
       </div>
@@ -315,13 +316,14 @@ function AdminUsers() {
           <EmptyState title="No users found" />
         ) : (
           <>
-            <div className="overflow-x-auto rounded-xl border border-surface-dim bg-surface-container-lowest">
+            <div className="overflow-x-auto rounded-2xl border border-surface-dim bg-surface-container-lowest">
               <table className="w-full text-left">
-                <thead className="bg-surface-container-low text-xs font-semibold tracking-wide text-on-surface-variant uppercase">
+                <thead className="border-b border-surface-dim text-sm text-on-surface-variant">
                   <tr>
-                    <th className="px-5 py-3">Name</th>
-                    <th className="px-5 py-3">Role</th>
-                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3 font-normal">Name</th>
+                    <th className="px-5 py-3 font-normal">Role</th>
+                    <th className="px-5 py-3 font-normal">Joined</th>
+                    <th className="px-5 py-3 font-normal">Status</th>
                     <th className="px-5 py-3" />
                   </tr>
                 </thead>
@@ -329,15 +331,20 @@ function AdminUsers() {
                   {users.map((u) => (
                     <tr key={u._id}>
                       <td className="px-5 py-4">
-                        <p className="font-semibold text-on-surface">{u.name}</p>
-                        <p className="text-xs text-on-surface-variant">{u.email}</p>
+                        <div className="flex items-center gap-3">
+                          <Avatar src={u.avatar} name={u.name} size={36} />
+                          <div className="min-w-0">
+                            <p className="font-medium text-on-surface">{u.name}</p>
+                            <p className="truncate text-xs text-on-surface-variant">{u.email}</p>
+                          </div>
+                        </div>
                       </td>
                       <td className="px-5 py-4">
                         <select
                           value={u.role}
                           disabled={u._id === currentUser.id || changeRole.isPending}
                           onChange={(e) => changeRole.mutate({ id: u._id, role: e.target.value })}
-                          className="rounded-lg border border-surface-dim bg-surface px-2.5 py-1.5 text-sm outline-none focus:border-secondary disabled:opacity-50"
+                          className="rounded-lg border border-surface-dim bg-surface px-2.5 py-1.5 text-sm outline-none focus:border-primary disabled:opacity-50"
                         >
                           {ROLE_OPTIONS.map((r) => (
                             <option key={r} value={r}>
@@ -346,15 +353,16 @@ function AdminUsers() {
                           ))}
                         </select>
                       </td>
+                      <td className="px-5 py-4 font-mono text-xs text-on-surface-variant">{new Date(u.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                       <td className="px-5 py-4">
                         <span
                           className={
                             u.status === 'active'
-                              ? 'inline-flex items-center rounded-full bg-brand-green/15 px-3 py-1 text-xs font-semibold text-brand-green'
-                              : 'inline-flex items-center rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700'
+                              ? 'inline-flex items-center gap-2 text-sm text-on-surface-variant before:h-1.5 before:w-1.5 before:rounded-full before:bg-success'
+                              : 'inline-flex items-center gap-2 text-sm text-error before:h-1.5 before:w-1.5 before:rounded-full before:bg-error'
                           }
                         >
-                          {u.status}
+                          {u.status === 'active' ? 'Active' : 'Suspended'}
                         </span>
                       </td>
                       <td className="px-5 py-4 text-right">
@@ -362,7 +370,7 @@ function AdminUsers() {
                           <button
                             type="button"
                             onClick={() => setEditingUser(u)}
-                            className="rounded-lg border border-surface-dim px-3 py-1.5 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-low"
+                            className="rounded-lg border border-surface-dim px-3 py-1.5 text-xs font-medium text-on-surface transition-colors hover:bg-surface-container-low"
                           >
                             Edit
                           </button>
@@ -371,7 +379,7 @@ function AdminUsers() {
                               type="button"
                               onClick={() => suspendUser.mutate(u._id)}
                               disabled={u._id === currentUser.id || suspendUser.isPending}
-                              className="rounded-lg border border-surface-dim px-3 py-1.5 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-50"
+                              className="rounded-lg border border-surface-dim px-3 py-1.5 text-xs font-medium text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-50"
                             >
                               Suspend
                             </button>
@@ -380,7 +388,7 @@ function AdminUsers() {
                               type="button"
                               onClick={() => reactivateUser.mutate(u._id)}
                               disabled={reactivateUser.isPending}
-                              className="rounded-lg border border-surface-dim px-3 py-1.5 text-xs font-semibold text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-50"
+                              className="rounded-lg border border-surface-dim px-3 py-1.5 text-xs font-medium text-on-surface transition-colors hover:bg-surface-container-low disabled:opacity-50"
                             >
                               Reactivate
                             </button>
@@ -388,7 +396,7 @@ function AdminUsers() {
                           <button
                             type="button"
                             onClick={() => setResettingUser(u)}
-                            className="rounded-lg border border-error/30 px-3 py-1.5 text-xs font-semibold text-error transition-colors hover:bg-error/10"
+                            className="rounded-lg border border-surface-dim px-3 py-1.5 text-xs font-medium text-on-surface transition-colors hover:bg-surface-container-low"
                           >
                             Reset
                           </button>
@@ -396,7 +404,7 @@ function AdminUsers() {
                             type="button"
                             onClick={() => setDeletingUser(u)}
                             disabled={u._id === currentUser.id}
-                            className="rounded-lg bg-error/10 px-3 py-1.5 text-xs font-semibold text-error transition-colors hover:bg-error/20 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="rounded-lg bg-error/10 px-3 py-1.5 text-xs font-medium text-error transition-colors hover:bg-error/20 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             Delete
                           </button>
@@ -414,7 +422,7 @@ function AdminUsers() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => p - 1)}
-                  className="rounded-lg border border-surface-dim px-4 py-2 text-sm font-semibold text-on-surface disabled:opacity-40"
+                  className="rounded-lg border border-surface-dim px-4 py-2 text-sm font-medium text-on-surface disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -425,7 +433,7 @@ function AdminUsers() {
                   type="button"
                   disabled={page >= meta.totalPages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="rounded-lg border border-surface-dim px-4 py-2 text-sm font-semibold text-on-surface disabled:opacity-40"
+                  className="rounded-lg border border-surface-dim px-4 py-2 text-sm font-medium text-on-surface disabled:opacity-40"
                 >
                   Next
                 </button>
