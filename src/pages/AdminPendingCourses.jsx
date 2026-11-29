@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import DashboardShell from '../components/DashboardShell'
+import { CourseCover } from '../components/CourseCard'
 import { Modal } from '@/components/ui/modal'
 import { usePendingCourses, useApproveCourse, useRejectCourse } from '../api/admin'
 import { LoadingState, ErrorState, EmptyState } from '../components/StateViews'
@@ -15,7 +16,7 @@ function RejectModal({ course, onClose, onReject, submitting, error }) {
 
   return (
     <Modal open onClose={onClose} className="max-w-md p-7">
-      <h3 className="mb-1 text-xl font-bold text-on-surface">Reject changes</h3>
+      <h3 className="mb-1 text-xl font-medium text-on-surface">Reject changes</h3>
       <p className="mb-5 text-sm text-on-surface-variant">
         For &ldquo;{course.title}&rdquo; — the teacher will see this reason.
       </p>
@@ -34,7 +35,7 @@ function RejectModal({ course, onClose, onReject, submitting, error }) {
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-lg bg-error px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-error/90 disabled:opacity-60"
+          className="rounded-lg bg-error px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-error/90 disabled:opacity-60"
         >
           {submitting ? 'Rejecting…' : 'Reject'}
         </button>
@@ -55,8 +56,8 @@ function AdminPendingCourses() {
   return (
     <DashboardShell active="Approval Queue">
       <div className="mb-6">
-        <h1 className="text-3xl font-extrabold text-on-surface">Approval Queue</h1>
-        <p className="mt-1 text-on-surface-variant">New course submissions and pending edits to live courses.</p>
+        <h1 className="font-display text-[36px] leading-[1.1] font-normal tracking-[-0.02em] text-on-surface">Approval queue</h1>
+        <p className="mt-2 text-[15px] text-on-surface-variant">{courses.length ? `${courses.length} waiting for a decision` : 'New courses and edits to live courses'}</p>
       </div>
 
       {isPending && <LoadingState />}
@@ -64,53 +65,56 @@ function AdminPendingCourses() {
 
       {!isPending && !isError && (
         courses.length === 0 ? (
-          <EmptyState title="Nothing waiting for review" description="You're all caught up." />
+          <EmptyState title="Nothing waiting for review" description="New submissions show up here" />
         ) : (
           <div className="space-y-4">
             {courses.map((course) => {
               const isEdit = course.status === 'approved' && course.pendingChanges
               return (
-                <div key={course._id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-surface-dim bg-surface-container-lowest p-5">
-                  <button type="button" onClick={() => navigate(`/admin/courses/${course._id}`)} className="flex-1 text-left">
+                <div key={course._id} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-surface-dim bg-surface-container-lowest p-4">
+                  <button type="button" onClick={() => navigate(`/admin/courses/${course._id}`)} className="flex min-w-0 flex-1 items-center gap-4 text-left">
+                    <CourseCover course={course} className="h-20 w-32 shrink-0 rounded-lg" />
+                    <span className="min-w-0">
                     <span
                       className={
                         isEdit
-                          ? 'mb-1 inline-block rounded-full bg-secondary/10 px-2.5 py-0.5 text-[11px] font-bold text-secondary'
-                          : 'mb-1 inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-700'
+                          ? 'mb-2 inline-block rounded-md bg-accent-design px-2 py-0.5 text-xs font-medium text-primary'
+                          : 'mb-2 inline-block rounded-md bg-saffron-soft px-2 py-0.5 text-xs font-medium text-on-saffron'
                       }
                     >
                       {isEdit ? 'Edit to live course' : 'New course submission'}
                     </span>
-                    <p className="font-semibold text-on-surface hover:underline">{course.title}</p>
-                    <p className="text-sm text-on-surface-variant">
-                      by {course.teacherId?.name} &bull; {course.category}
-                    </p>
+                    <span className="block font-medium text-on-surface hover:underline">{course.title}</span>
+                    <span className="mt-1 block text-sm text-on-surface-variant">
+                      {course.teacherId?.name} · {course.category} · {course.price ? `$${course.price}` : 'Free'}
+                    </span>
                     {isEdit && (
                       <p className="mt-1 text-xs text-on-surface-variant">
                         Proposed: {Object.keys(course.pendingChanges).join(', ')}
                       </p>
                     )}
+                    </span>
                   </button>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => navigate(`/admin/courses/${course._id}`)}
-                      className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-low"
+                      className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low"
                     >
-                      View Details
+                      View details
                     </button>
                     <button
                       type="button"
                       onClick={() => approveCourse.mutate(course._id)}
                       disabled={approveCourse.isPending}
-                      className="rounded-lg bg-brand-green px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-green/90 disabled:opacity-60"
+                      className="rounded-lg bg-success px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-60"
                     >
                       Approve
                     </button>
                     <button
                       type="button"
                       onClick={() => setRejectingCourse(course)}
-                      className="rounded-lg border border-error/30 px-4 py-2.5 text-sm font-bold text-error transition-colors hover:bg-error/10"
+                      className="rounded-lg border border-error/30 px-4 py-2.5 text-sm font-medium text-error transition-colors hover:bg-error/10"
                     >
                       Reject
                     </button>

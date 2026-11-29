@@ -57,3 +57,7 @@ export function useGradeSubmission(assignmentId) {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['submissions', assignmentId] }),
   })
 }
+
+export function useMyAssignments() {
+  return useQuery({ queryKey: ['myAssignments'], queryFn: () => api.get('/assignments/mine') })
+}

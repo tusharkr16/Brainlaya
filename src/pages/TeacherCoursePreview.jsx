@@ -7,7 +7,7 @@ function TeacherCoursePreview() {
 
   return (
     <DashboardShell active="My Courses">
-      <Link to={`/teacher/courses/${id}`} className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-secondary hover:underline">
+      <Link to={`/teacher/courses/${id}`} className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
         ← Back to Manage
       </Link>
       <LessonPlayer courseId={id} readOnly />

@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import DashboardShell from '../components/DashboardShell'
+import { StatusLabel } from '../components/DashboardParts'
 import { Modal } from '@/components/ui/modal'
 import { useCourse } from '../api/courses'
 import { useApproveCourse, useRejectCourse, useArchiveCourse } from '../api/admin'
 import { useLessons } from '../api/lessons'
 import { LoadingState, ErrorState } from '../components/StateViews'
 import { STATUS_BADGE } from '../lib/constants'
+import { mediaUrl } from '../lib/media'
 
-const IMG_BASE = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5001'
 
 const FIELD_LABEL = {
   title: 'Title',
@@ -46,7 +47,7 @@ function RejectModal({ course, onClose }) {
 
   return (
     <Modal open onClose={onClose} className="max-w-md p-7">
-      <h3 className="mb-1 text-xl font-bold text-on-surface">Reject changes</h3>
+      <h3 className="mb-1 text-xl font-medium text-on-surface">Reject changes</h3>
       <p className="mb-5 text-sm text-on-surface-variant">
         For &ldquo;{course.title}&rdquo; — the teacher will see this reason.
       </p>
@@ -67,7 +68,7 @@ function RejectModal({ course, onClose }) {
         <button
           type="submit"
           disabled={rejectCourse.isPending}
-          className="rounded-lg bg-error px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-error/90 disabled:opacity-60"
+          className="rounded-lg bg-error px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-error/90 disabled:opacity-60"
         >
           {rejectCourse.isPending ? 'Rejecting…' : 'Reject'}
         </button>
@@ -95,16 +96,16 @@ function AdminCourseDetail() {
 
   return (
     <DashboardShell active="All Courses">
-      <Link to="/admin/courses" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-secondary hover:underline">
-        ← Back to All Courses
+      <Link to="/admin/courses" className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+        ← All courses
       </Link>
 
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className={`mb-2 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${badge.className}`}>{badge.label}</span>
-          <h1 className="text-2xl font-extrabold text-on-surface">{course.title}</h1>
+          <span className="mb-2 inline-flex"><StatusLabel meta={badge} /></span>
+          <h1 className="font-display text-[28px] leading-[1.15] font-normal text-on-surface">{course.title}</h1>
           <p className="mt-1 text-on-surface-variant">
-            by {course.teacherId?.name} ({course.teacherId?.email}) &bull; {course.category}
+            {course.teacherId?.name} · {course.teacherId?.email} · {course.category} · {course.price ? `$${course.price}` : 'Free'}
           </p>
         </div>
 
@@ -114,14 +115,14 @@ function AdminCourseDetail() {
               type="button"
               onClick={() => approveCourse.mutate(course._id)}
               disabled={approveCourse.isPending}
-              className="rounded-lg bg-brand-green px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-green/90 disabled:opacity-60"
+              className="rounded-lg bg-success px-4 py-2.5 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-60"
             >
               Approve
             </button>
             <button
               type="button"
               onClick={() => setRejecting(true)}
-              className="rounded-lg border border-error/30 px-4 py-2.5 text-sm font-bold text-error transition-colors hover:bg-error/10"
+              className="rounded-lg border border-error/30 px-4 py-2.5 text-sm font-medium text-error transition-colors hover:bg-error/10"
             >
               Reject
             </button>
@@ -132,7 +133,7 @@ function AdminCourseDetail() {
             type="button"
             onClick={() => archiveCourse.mutate(course._id)}
             disabled={archiveCourse.isPending}
-            className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-low"
+            className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low"
           >
             Archive
           </button>
@@ -145,18 +146,18 @@ function AdminCourseDetail() {
 
       {course.rejectionReason && (
         <p className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <strong>Previous rejection:</strong> {course.rejectionReason}
+          <span className="font-medium">Previous rejection:</span> {course.rejectionReason}
         </p>
       )}
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
           {course.thumbnail && (
-            <img src={`${IMG_BASE}${course.thumbnail}`} alt="" className="mb-6 h-56 w-full rounded-xl object-cover" />
+            <img src={mediaUrl(course.thumbnail)} alt="" className="mb-6 h-56 w-full rounded-xl object-cover" />
           )}
 
           <div className="mb-8">
-            <h2 className="mb-3 text-lg font-bold text-on-surface">About this Course</h2>
+            <h2 className="mb-3 text-lg font-medium text-on-surface">About this course</h2>
             <div className="rounded-xl border border-surface-dim bg-surface-container-lowest p-6">
               <p className="whitespace-pre-line text-on-surface-variant">{course.description}</p>
             </div>
@@ -164,7 +165,7 @@ function AdminCourseDetail() {
 
           {course.outcomes?.length > 0 && (
             <div className="mb-8">
-              <h2 className="mb-3 text-lg font-bold text-on-surface">What You&apos;ll Learn</h2>
+              <h2 className="mb-3 text-lg font-medium text-on-surface">What students will learn</h2>
               <div className="grid grid-cols-1 gap-3 rounded-xl border border-surface-dim bg-surface-container-lowest p-6 sm:grid-cols-2">
                 {course.outcomes.map((o) => (
                   <div key={o} className="flex items-start gap-2.5 text-sm text-on-surface-variant">
@@ -178,7 +179,7 @@ function AdminCourseDetail() {
 
           {course.requirements?.length > 0 && (
             <div className="mb-8">
-              <h2 className="mb-3 text-lg font-bold text-on-surface">Requirements</h2>
+              <h2 className="mb-3 text-lg font-medium text-on-surface">Requirements</h2>
               <ul className="rounded-xl border border-surface-dim bg-surface-container-lowest p-6">
                 {course.requirements.map((r) => (
                   <li key={r} className="flex items-start gap-2.5 text-sm text-on-surface-variant [&:not(:last-child)]:mb-2.5">
@@ -191,7 +192,7 @@ function AdminCourseDetail() {
           )}
 
           <div>
-            <h2 className="mb-3 text-lg font-bold text-on-surface">Curriculum</h2>
+            <h2 className="mb-3 text-lg font-medium text-on-surface">Curriculum</h2>
             {lessons.length === 0 ? (
               <p className="rounded-xl border border-dashed border-surface-dim bg-surface-container-lowest p-6 text-sm text-on-surface-variant">
                 No lessons added yet.
@@ -209,21 +210,21 @@ function AdminCourseDetail() {
         <div className="lg:col-span-5">
           <div className="space-y-6 lg:sticky lg:top-6">
             <div className="rounded-xl border border-surface-dim bg-surface-container-lowest p-6">
-              <h4 className="mb-3 text-sm font-bold text-on-surface">Details</h4>
+              <h4 className="mb-3 text-sm font-medium text-on-surface">Details</h4>
               <ul className="space-y-2.5 text-sm text-on-surface-variant">
-                <li className="flex justify-between"><span>Price</span><span className="font-semibold text-on-surface">{course.price ? `$${course.price}` : 'Free'}</span></li>
-                <li className="flex justify-between"><span>Lessons</span><span className="font-semibold text-on-surface">{lessons.length}</span></li>
-                <li className="flex justify-between"><span>Enrolled</span><span className="font-semibold text-on-surface">{course.enrollmentCount ?? 0}</span></li>
-                <li className="flex justify-between"><span>Updated</span><span className="font-semibold text-on-surface">{new Date(course.updatedAt).toLocaleDateString()}</span></li>
+                <li className="flex justify-between"><span>Price</span><span className="font-medium text-on-surface">{course.price ? `$${course.price}` : 'Free'}</span></li>
+                <li className="flex justify-between"><span>Lessons</span><span className="font-medium text-on-surface">{lessons.length}</span></li>
+                <li className="flex justify-between"><span>Enrolled</span><span className="font-medium text-on-surface">{course.enrollmentCount ?? 0}</span></li>
+                <li className="flex justify-between"><span>Updated</span><span className="font-medium text-on-surface">{new Date(course.updatedAt).toLocaleDateString()}</span></li>
               </ul>
             </div>
 
             {course.pendingChanges && (
               <div>
-                <h4 className="mb-3 text-sm font-bold text-on-surface">Proposed changes</h4>
+                <h4 className="mb-3 text-sm font-medium text-on-surface">Proposed changes</h4>
                 <div className="overflow-hidden rounded-lg border border-secondary/30">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-accent-design text-xs font-semibold text-secondary uppercase">
+                    <thead className="bg-accent-design text-xs font-medium text-primary">
                       <tr>
                         <th className="px-3 py-2">Field</th>
                         <th className="px-3 py-2">Current</th>
@@ -233,9 +234,9 @@ function AdminCourseDetail() {
                     <tbody className="divide-y divide-surface-dim">
                       {Object.entries(course.pendingChanges).map(([field, value]) => (
                         <tr key={field}>
-                          <td className="px-3 py-2 font-semibold text-on-surface">{FIELD_LABEL[field] || field}</td>
+                          <td className="px-3 py-2 font-medium text-on-surface">{FIELD_LABEL[field] || field}</td>
                           <td className="px-3 py-2 text-on-surface-variant">{formatValue(field, course[field])}</td>
-                          <td className="px-3 py-2 text-secondary">{formatValue(field, value)}</td>
+                          <td className="px-3 py-2 text-primary">{formatValue(field, value)}</td>
                         </tr>
                       ))}
                     </tbody>

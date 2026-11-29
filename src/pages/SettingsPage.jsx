@@ -1,123 +1,92 @@
 import { useState } from 'react'
+import { Eye, EyeOff, KeyRound } from 'lucide-react'
 import DashboardShell from '../components/DashboardShell'
+import { PageHeader } from '../components/DashboardParts'
+import { inputClass } from '../components/ListFieldEditor'
 import { api } from '../lib/api'
+import { useAuthStore } from '../store/authStore'
 
-function LockIcon() {
-  return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
-}
-function EyeIcon({ open }) {
-  return open ? (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
-  ) : (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><line x1="1" y1="1" x2="23" y2="23" /></svg>
+function PasswordField({ label, value, onChange, autoComplete, show, onToggle, minLength }) {
+  return (
+    <label className="block text-sm text-on-surface-variant">
+      {label}
+      <span className="relative mt-1.5 block">
+        <input type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} required minLength={minLength} autoComplete={autoComplete} className={`${inputClass} pr-10`} />
+        {onToggle && (
+          <button type="button" onClick={onToggle} aria-label={show ? 'Hide password' : 'Show password'} className="absolute top-1/2 right-3 -translate-y-1/2 text-outline hover:text-on-surface">
+            {show ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
+          </button>
+        )}
+      </span>
+    </label>
   )
 }
 
 function PasswordSection() {
   const [current, setCurrent] = useState('')
-  const [next, setNext]       = useState('')
+  const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
-  const [showCurr, setShowCurr] = useState(false)
-  const [showNext, setShowNext] = useState(false)
-  const [status, setStatus]   = useState(null) // { ok, msg }
+  const [show, setShow] = useState(false)
+  const [status, setStatus] = useState(null) // { ok, msg }
   const [loading, setLoading] = useState(false)
+  const mismatch = confirm && next !== confirm
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (next !== confirm) return setStatus({ ok: false, msg: 'New passwords do not match.' })
-    if (next.length < 8)  return setStatus({ ok: false, msg: 'Password must be at least 8 characters.' })
+    if (mismatch) return
     setLoading(true)
     setStatus(null)
     try {
       await api.patch('/users/me/password', { currentPassword: current, newPassword: next })
-      setStatus({ ok: true, msg: 'Password updated successfully.' })
-      setCurrent(''); setNext(''); setConfirm('')
+      setStatus({ ok: true, msg: 'Password updated' })
+      setCurrent('')
+      setNext('')
+      setConfirm('')
     } catch (err) {
-      setStatus({ ok: false, msg: err.message || 'Something went wrong.' })
+      setStatus({ ok: false, msg: err.message || 'Something went wrong, try again' })
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl border border-surface-dim bg-surface-container-lowest p-6 space-y-5 max-w-md">
-      <div className="flex items-center gap-3 mb-2">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-secondary"><LockIcon /></span>
+    <form onSubmit={handleSubmit} className="rounded-2xl border border-surface-dim bg-surface-container-lowest p-6">
+      <div className="flex items-start gap-3">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-saffron-soft text-on-saffron">
+          <KeyRound size={16} strokeWidth={1.5} aria-hidden="true" />
+        </span>
         <div>
-          <h2 className="font-bold text-on-surface">Change Password</h2>
-          <p className="text-xs text-on-surface-variant">Keep your account secure with a strong password.</p>
+          <h2 className="text-base font-medium text-on-surface">Password</h2>
+          <p className="text-sm text-on-surface-variant">At least 8 characters</p>
         </div>
       </div>
 
       {status && (
-        <div className={`rounded-xl px-4 py-3 text-sm font-medium ${status.ok ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}`}>
+        <p role={status.ok ? 'status' : 'alert'} className={`mt-5 rounded-lg px-4 py-3 text-sm ${status.ok ? 'bg-green-50 text-success' : 'bg-red-50 text-error'}`}>
           {status.msg}
-        </div>
+        </p>
       )}
 
-      <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-semibold text-on-surface-variant">Current Password</label>
-        <div className="relative">
-          <input
-            type={showCurr ? 'text' : 'password'}
-            value={current}
-            onChange={(e) => setCurrent(e.target.value)}
-            required
-            className="w-full rounded-xl border border-surface-dim bg-white px-4 py-2.5 pr-10 text-sm text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20"
-          />
-          <button type="button" onClick={() => setShowCurr(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
-            <EyeIcon open={showCurr} />
-          </button>
-        </div>
+      <div className="mt-5 space-y-4">
+        <PasswordField label="Current password" value={current} onChange={setCurrent} autoComplete="current-password" show={show} onToggle={() => setShow((v) => !v)} />
+        <PasswordField label="New password" value={next} onChange={setNext} autoComplete="new-password" show={show} minLength={8} />
+        <PasswordField label="Confirm new password" value={confirm} onChange={setConfirm} autoComplete="new-password" show={show} minLength={8} />
+        {mismatch && <p className="text-sm text-error">The new passwords do not match</p>}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-semibold text-on-surface-variant">New Password</label>
-        <div className="relative">
-          <input
-            type={showNext ? 'text' : 'password'}
-            value={next}
-            onChange={(e) => setNext(e.target.value)}
-            required
-            minLength={8}
-            className="w-full rounded-xl border border-surface-dim bg-white px-4 py-2.5 pr-10 text-sm text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20"
-          />
-          <button type="button" onClick={() => setShowNext(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
-            <EyeIcon open={showNext} />
-          </button>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-semibold text-on-surface-variant">Confirm New Password</label>
-        <input
-          type="password"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-          required
-          className="w-full rounded-xl border border-surface-dim bg-white px-4 py-2.5 text-sm text-on-surface outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20"
-        />
-      </div>
-
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full rounded-xl bg-secondary py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50 transition-all"
-      >
-        {loading ? 'Updating…' : 'Update Password'}
+      <button type="submit" disabled={loading || mismatch} className="mt-6 h-10 rounded-lg bg-primary px-4 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50">
+        {loading ? 'Updating' : 'Update password'}
       </button>
     </form>
   )
 }
 
 function SettingsPage() {
+  const user = useAuthStore((s) => s.user)
   return (
     <DashboardShell active="Settings">
-      <div className="mb-7">
-        <h1 className="text-3xl font-extrabold text-on-surface">Settings</h1>
-        <p className="mt-1 text-sm text-on-surface-variant">Manage your account preferences.</p>
-      </div>
-      <div className="space-y-8">
+      <PageHeader title="Settings" sub={`Signed in as ${user?.email}`} />
+      <div className="max-w-lg">
         <PasswordSection />
       </div>
     </DashboardShell>

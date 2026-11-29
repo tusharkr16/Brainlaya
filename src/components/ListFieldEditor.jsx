@@ -1,5 +1,5 @@
 export const inputClass =
-  'w-full rounded-lg border border-surface-dim bg-surface-container-lowest px-4 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 outline-none focus:border-secondary focus:ring-4 focus:ring-secondary/15'
+  'w-full rounded-lg border border-surface-dim bg-surface-container-lowest px-4 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant/60 outline-none focus:border-primary'
 export const selectClass = `${inputClass} appearance-none pr-10`
 export const labelClass = 'block text-sm font-medium text-on-surface'
 
@@ -52,7 +52,7 @@ export function ListFieldEditor({ label, placeholder, items, onChange }) {
       <button
         type="button"
         onClick={add}
-        className="flex items-center gap-1.5 text-sm font-semibold text-secondary hover:underline"
+        className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
       >
         <PlusIcon />
         Add item
@@ -112,7 +112,7 @@ export function EntryListEditor({ label, items, onChange, fields, addLabel = 'Ad
       <button
         type="button"
         onClick={add}
-        className="flex items-center gap-1.5 text-sm font-semibold text-secondary hover:underline"
+        className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
       >
         <PlusIcon />
         {addLabel}

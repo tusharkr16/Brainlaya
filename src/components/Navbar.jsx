@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import logo from '../assets/logo.png'
@@ -8,14 +8,12 @@ const HOME_BY_ROLE = { teacher: '/teacher', student: '/student', admin: '/admin'
 const NAV_LINKS = [
   { label: 'Courses', href: '/courses' },
   { label: 'Mentors', href: '/mentors' },
-  { label: 'Pricing', href: '/pricing' },
-  { label: 'Enterprise', href: '/enterprise' },
 ]
 
 function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 whitespace-nowrap text-[26px] font-extrabold text-primary">
-      <span className="flex h-14 w-14 items-center justify-center rounded-xl border border-surface-dim bg-white p-2 shadow-[var(--shadow-card-sm)]">
+    <Link to="/" className="flex items-center gap-2 whitespace-nowrap text-lg font-semibold text-on-surface">
+      <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-surface-dim bg-white p-1">
         <img src={logo} alt="Brainlaya" className="h-full w-full object-contain" />
       </span>
       Brainlaya
@@ -25,42 +23,25 @@ function Logo() {
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
   const { pathname } = useLocation()
   const user = useAuthStore((s) => s.user)
 
-  const isLanding = pathname === '/'
-
-  useEffect(() => {
-    if (!isLanding) return
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
-    window.addEventListener('scroll', onScroll)
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [isLanding])
-
-  const solid = scrolled || !isLanding
-
   return (
     <header
-      className={
-        solid
-          ? 'sticky top-0 z-40 border-b border-surface-dim bg-surface-container-lowest shadow-[var(--shadow-card-sm)] transition-colors'
-          : 'sticky top-0 z-40 border-b border-transparent bg-transparent transition-colors'
-      }
+      className="sticky top-0 z-40 border-b border-surface-dim bg-surface"
     >
-      <div className="mx-auto flex max-w-7xl min-w-0 items-center gap-10 px-8 py-4 max-lg:px-5">
+      <div className="mx-auto flex max-w-7xl min-w-0 items-center gap-10 h-16 px-8 max-lg:px-5">
         <Logo />
 
-        <nav className="hidden flex-1 items-center gap-7 lg:flex" aria-label="Primary">
+        <nav className="hidden flex-1 items-center gap-6 lg:flex" aria-label="Primary">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.label}
               to={link.href}
               className={
                 pathname === link.href
-                  ? 'border-b-2 border-secondary pb-1 text-[15px] font-medium text-secondary transition-colors'
-                  : 'border-b-2 border-transparent pb-1 text-[15px] font-medium text-on-surface-variant transition-colors hover:text-on-surface'
+                  ? 'text-[15px] font-medium text-on-surface transition-colors'
+                  : 'text-[15px] font-medium text-on-surface-variant transition-colors hover:text-on-surface'
               }
             >
               {link.label}
@@ -71,7 +52,7 @@ function Navbar() {
         <div className="flex flex-1 items-center justify-end gap-4 lg:flex-none">
           <label
             htmlFor="course-search"
-            className="hidden w-56 items-center gap-2 rounded-full border border-surface-dim bg-surface-container-low px-3.5 py-2 text-outline transition-colors focus-within:border-secondary lg:flex"
+            className="hidden w-56 items-center gap-2 h-9 rounded-lg border border-surface-dim bg-surface-container-low px-3 text-outline transition-colors focus-within:border-secondary lg:flex"
           >
             <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
               <circle cx="9" cy="9" r="6.5" stroke="currentColor" strokeWidth="1.5" />
@@ -80,7 +61,7 @@ function Navbar() {
             <input
               id="course-search"
               type="text"
-              placeholder="Search courses..."
+              placeholder="Search courses"
               className="w-full border-none bg-transparent text-sm text-on-surface outline-none placeholder:text-outline"
             />
           </label>
@@ -88,20 +69,20 @@ function Navbar() {
           {user ? (
             <Link
               to={HOME_BY_ROLE[user.role] || '/'}
-              className="whitespace-nowrap rounded-full bg-secondary px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-hover max-lg:hidden"
+              className="whitespace-nowrap inline-flex h-9 items-center rounded-lg bg-secondary px-4 text-[15px] font-medium text-white transition-colors hover:bg-secondary-hover max-lg:hidden"
             >
-              Go to Dashboard
+              Dashboard
             </Link>
           ) : (
             <>
-              <Link to="/login" className="whitespace-nowrap px-1 py-2 text-[15px] font-semibold text-on-surface max-lg:hidden">
-                Log In
+              <Link to="/login" className="whitespace-nowrap px-1 py-2 text-[15px] font-medium text-on-surface-variant transition-colors hover:text-on-surface max-lg:hidden">
+                Log in
               </Link>
               <Link
                 to="/signup"
-                className="whitespace-nowrap rounded-full bg-secondary px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-secondary-hover max-lg:hidden"
+                className="whitespace-nowrap inline-flex h-9 items-center rounded-lg bg-secondary px-4 text-[15px] font-medium text-white transition-colors hover:bg-secondary-hover max-lg:hidden"
               >
-                Sign Up
+                Sign up
               </Link>
             </>
           )}
@@ -150,7 +131,7 @@ function Navbar() {
                   onClick={() => setMenuOpen(false)}
                   className={
                     pathname === link.href
-                      ? 'rounded-lg bg-surface-container-low px-3 py-2.5 text-[15px] font-semibold text-secondary'
+                      ? 'rounded-lg bg-surface-container-low px-3 py-2.5 text-[15px] font-medium text-on-surface'
                       : 'rounded-lg px-3 py-2.5 text-[15px] font-medium text-on-surface-variant'
                   }
                 >
@@ -164,25 +145,25 @@ function Navbar() {
                 <Link
                   to={HOME_BY_ROLE[user.role] || '/'}
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-lg bg-secondary px-5 py-3 text-center text-[15px] font-semibold text-white"
+                  className="rounded-lg bg-secondary px-5 py-3 text-center text-[15px] font-medium text-white"
                 >
-                  Go to Dashboard
+                  Dashboard
                 </Link>
               ) : (
                 <>
                   <Link
                     to="/login"
                     onClick={() => setMenuOpen(false)}
-                    className="rounded-lg border border-surface-dim px-5 py-3 text-center text-[15px] font-semibold text-on-surface"
+                    className="rounded-lg border border-surface-dim px-5 py-3 text-center text-[15px] font-medium text-on-surface"
                   >
-                    Log In
+                    Log in
                   </Link>
                   <Link
                     to="/signup"
                     onClick={() => setMenuOpen(false)}
-                    className="rounded-lg bg-secondary px-5 py-3 text-center text-[15px] font-semibold text-white"
+                    className="rounded-lg bg-secondary px-5 py-3 text-center text-[15px] font-medium text-white"
                   >
-                    Sign Up
+                    Sign up
                   </Link>
                 </>
               )}

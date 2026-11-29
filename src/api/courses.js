@@ -27,10 +27,11 @@ export function useCourse(id) {
   })
 }
 
-export function useMyCourses(filters = {}) {
+export function useMyCourses(filters = {}, enabled = true) {
   return useQuery({
     queryKey: ['myCourses', filters],
     queryFn: () => api.get(`/courses/mine${toQueryString(filters)}`),
+    enabled,
   })
 }
 

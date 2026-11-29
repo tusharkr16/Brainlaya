@@ -1,96 +1,58 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Plus, UsersRound, Eye } from 'lucide-react'
 import DashboardShell from '../components/DashboardShell'
 import { useMyCourses, useSubmitCourse, useDeleteCourse } from '../api/courses'
 import { LoadingState, ErrorState, EmptyState } from '../components/StateViews'
+import { PageHeader, StatusLabel, btnPrimary } from '../components/DashboardParts'
+import { CourseCover, CategoryTag, Price } from '../components/CourseCard'
 import { STATUS_BADGE } from '../lib/constants'
-
-function PlusCircleIcon() {
-  return (
-    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="10" cy="10" r="8.25" />
-      <path d="M10 6.5v7M6.5 10h7" />
-    </svg>
-  )
-}
-
-function UsersIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="9" cy="8" r="3.2" />
-      <path d="M3.5 19c.6-3.2 3-5 5.5-5s4.9 1.8 5.5 5" />
-      <circle cx="17" cy="9" r="2.6" />
-      <path d="M15.2 14.3c1.9.4 3.4 1.9 3.8 4.2" />
-    </svg>
-  )
-}
 
 const TABS = [
   { key: 'all', label: 'All' },
-  { key: 'draft', label: 'Draft' },
-  { key: 'pending_approval', label: 'Pending' },
-  { key: 'approved', label: 'Approved' },
+  { key: 'approved', label: 'Live' },
+  { key: 'pending_approval', label: 'In review' },
+  { key: 'draft', label: 'Drafts' },
   { key: 'rejected', label: 'Rejected' },
   { key: 'archived', label: 'Archived' },
 ]
 
-const IMG_BASE = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5001'
-
-function CourseCard({ course, onSubmit, onDelete, submitting, deleting }) {
-  const badge = STATUS_BADGE[course.status]
+function TeacherCourseCard({ course, onSubmit, onDelete, submitting, deleting, confirming }) {
   const canSubmit = course.status === 'draft' || course.status === 'rejected'
-  const hasPending = Boolean(course.pendingChanges)
-
   return (
-    <div className="overflow-hidden rounded-2xl border border-surface-dim bg-surface-container-lowest shadow-[var(--shadow-card-sm)] transition-shadow hover:shadow-[var(--shadow-card-md)]">
-      <div className="relative h-40">
-        {course.thumbnail ? (
-          <img src={`${IMG_BASE}${course.thumbnail}`} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-accent-design text-secondary">No thumbnail</div>
-        )}
-        <span className={`absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold shadow-sm ${badge.className}`}>
-          {badge.label}
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-surface-dim bg-surface-container-lowest">
+      <div className="relative">
+        <CourseCover course={course} className="aspect-[16/9]" />
+        <span className="absolute top-3 left-3 rounded-md bg-white">
+          <StatusLabel meta={STATUS_BADGE[course.status]} />
         </span>
-        {hasPending && (
-          <span className="absolute top-3 right-3 inline-flex items-center rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-white shadow-sm">
-            Edit pending review
-          </span>
+        {course.pendingChanges && (
+          <span className="absolute top-3 right-3 rounded-md bg-saffron px-2 py-0.5 text-xs font-medium text-on-saffron">Edit in review</span>
         )}
       </div>
-
-      <div className="p-5">
-        <p className="text-xs font-bold tracking-wide text-secondary uppercase">{course.category}</p>
-        <Link to={`/courses/${course._id}`} className="mt-1 line-clamp-2 block text-lg font-bold text-on-surface hover:underline">
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-center justify-between">
+          <CategoryTag category={course.category} />
+          <Price price={course.price} className="text-sm text-on-surface" />
+        </div>
+        <Link to={`/teacher/courses/${course._id}`} className="mt-3 line-clamp-2 text-[15px] font-medium text-on-surface hover:underline">
           {course.title}
         </Link>
-
         {course.status === 'rejected' && course.rejectionReason && (
-          <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{course.rejectionReason}</p>
+          <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-error">{course.rejectionReason}</p>
         )}
-
-        <div className="mt-3 flex items-center gap-3 text-sm text-on-surface-variant">
-          <span className="flex items-center gap-1.5">
-            <UsersIcon />
-            {(course.enrollmentCount || 0).toLocaleString()} Students
-          </span>
+        <div className="mt-3 flex gap-4 font-mono text-xs text-on-surface-variant tabular-nums">
+          <span className="flex items-center gap-1"><UsersRound size={13} strokeWidth={1.5} />{course.enrollmentCount || 0} students</span>
+          <span className="flex items-center gap-1"><Eye size={13} strokeWidth={1.5} />{(course.views || 0).toLocaleString()} views</span>
         </div>
 
-        <div className="mt-4 flex gap-3 border-t border-surface-dim pt-4">
-          <Link
-            to={`/teacher/courses/${course._id}`}
-            className="flex flex-1 items-center justify-center rounded-lg border border-surface-dim px-3 py-2.5 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-low"
-          >
+        <div className="mt-auto flex gap-2 pt-5">
+          <Link to={`/teacher/courses/${course._id}`} className="flex h-9 flex-1 items-center justify-center rounded-lg border border-surface-dim text-sm font-medium text-on-surface hover:bg-surface-container-low">
             Manage
           </Link>
           {canSubmit && (
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => onSubmit(course._id)}
-              className="flex-1 rounded-lg bg-secondary px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-secondary-hover disabled:opacity-60"
-            >
-              {submitting ? 'Submitting…' : 'Submit'}
+            <button type="button" disabled={submitting} onClick={() => onSubmit(course._id)} className="h-9 flex-1 rounded-lg bg-primary text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60">
+              {submitting ? 'Submitting' : 'Submit for review'}
             </button>
           )}
           {course.status !== 'archived' && (
@@ -98,107 +60,82 @@ function CourseCard({ course, onSubmit, onDelete, submitting, deleting }) {
               type="button"
               disabled={deleting}
               onClick={() => onDelete(course._id)}
-              aria-label="Delete course"
-              className="rounded-lg border border-surface-dim px-3 py-2.5 text-sm font-semibold text-error transition-colors hover:bg-error/10 disabled:opacity-60"
+              className={`h-9 rounded-lg px-3 text-sm font-medium transition-colors disabled:opacity-60 ${confirming ? 'bg-error text-white' : 'border border-surface-dim text-error hover:bg-red-50'}`}
             >
-              Delete
+              {confirming ? 'Confirm delete' : 'Delete'}
             </button>
           )}
         </div>
       </div>
-    </div>
+    </article>
   )
 }
 
 function TeacherCourses() {
-  const [activeTab, setActiveTab] = useState('all')
+  const [tab, setTab] = useState('all')
+  const [confirmId, setConfirmId] = useState(null)
   const { data, isPending, isError, error, refetch } = useMyCourses()
   const submitCourse = useSubmitCourse()
   const deleteCourse = useDeleteCourse()
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
 
   const courses = data?.data || []
-  const visible = activeTab === 'all' ? courses : courses.filter((c) => c.status === activeTab)
+  const count = (key) => (key === 'all' ? courses.length : courses.filter((c) => c.status === key).length)
+  const visible = tab === 'all' ? courses : courses.filter((c) => c.status === tab)
+  const students = courses.reduce((s, c) => s + (c.enrollmentCount || 0), 0)
 
   const handleDelete = (id) => {
-    if (confirmDeleteId !== id) {
-      setConfirmDeleteId(id)
-      return
-    }
-    deleteCourse.mutate({ id }, { onSettled: () => setConfirmDeleteId(null) })
+    if (confirmId !== id) return setConfirmId(id)
+    deleteCourse.mutate({ id }, { onSettled: () => setConfirmId(null) })
   }
 
   return (
     <DashboardShell active="My Courses">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold text-on-surface">My Courses</h1>
-          <p className="mt-1 text-on-surface-variant">Manage your curriculum, review status, and student engagement.</p>
-        </div>
-        <Link
-          to="/teacher/courses/new"
-          className="flex items-center gap-2 rounded-full bg-secondary px-5 py-3 text-sm font-bold text-white shadow-[var(--shadow-card-md)] transition-colors hover:bg-secondary-hover"
-        >
-          <PlusCircleIcon />
-          Create New Course
+      <PageHeader title="My courses" sub={`${courses.length} courses · ${students} students enrolled`}>
+        <Link to="/teacher/courses/new" className={btnPrimary}>
+          <Plus size={16} strokeWidth={1.5} /> New course
         </Link>
+      </PageHeader>
+
+      <div className="mb-6 flex flex-wrap gap-2" role="tablist">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.key}
+            onClick={() => setTab(t.key)}
+            className={`inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm transition-colors ${
+              tab === t.key ? 'bg-ink text-white' : 'border border-surface-dim bg-surface-container-lowest text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            {t.label}
+            <span className="font-mono text-xs opacity-70 tabular-nums">{count(t.key)}</span>
+          </button>
+        ))}
       </div>
 
-      <div className="mb-8 inline-flex flex-wrap items-center gap-1 rounded-full border border-surface-dim bg-surface-container-lowest p-1">
-        {TABS.map((tab) => {
-          const count = tab.key === 'all' ? courses.length : courses.filter((c) => c.status === tab.key).length
-          const isActive = tab.key === activeTab
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveTab(tab.key)}
-              className={
-                isActive
-                  ? 'flex items-center gap-2 rounded-full bg-secondary/10 px-4 py-2 text-sm font-bold text-secondary'
-                  : 'flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-on-surface'
-              }
-            >
-              {tab.label}
-              {count > 0 && <span className="rounded-full bg-surface-container-high px-1.5 py-0.5 text-xs font-bold">{count}</span>}
-            </button>
-          )
-        })}
-      </div>
-
-      {deleteCourse.error && (
-        <p role="alert" className="mb-4 rounded-lg bg-error/10 px-4 py-2.5 text-sm font-medium text-error">
-          {deleteCourse.error.message}
-        </p>
-      )}
-
+      {deleteCourse.error && <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-2.5 text-sm text-error">{deleteCourse.error.message}</p>}
+      {submitCourse.error && <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-2.5 text-sm text-error">{submitCourse.error.message}</p>}
       {isPending && <LoadingState />}
       {isError && <ErrorState message={error.message} onRetry={refetch} />}
 
-      {!isPending && !isError && (
-        visible.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visible.map((course) => (
-              <CourseCard
-                key={course._id}
-                course={course}
-                onSubmit={(id) => submitCourse.mutate(id)}
-                onDelete={handleDelete}
-                submitting={submitCourse.isPending}
-                deleting={deleteCourse.isPending}
-              />
-            ))}
-          </div>
-        ) : (
-          <EmptyState title="No courses in this category yet." />
-        )
-      )}
-
-      {confirmDeleteId && (
-        <p className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-on-surface px-5 py-3 text-sm font-semibold text-white shadow-[var(--shadow-card-lg)]">
-          Click Delete again to confirm removing this course.
-        </p>
-      )}
+      {!isPending && !isError && (visible.length === 0 ? (
+        <EmptyState title="Nothing here yet" description={tab === 'all' ? 'Create your first course to get started' : 'No courses with this status'} />
+      ) : (
+        <div className="grid grid-cols-3 gap-6 max-xl:grid-cols-2 max-sm:grid-cols-1">
+          {visible.map((c) => (
+            <TeacherCourseCard
+              key={c._id}
+              course={c}
+              onSubmit={(id) => submitCourse.mutate(id)}
+              onDelete={handleDelete}
+              submitting={submitCourse.isPending}
+              deleting={deleteCourse.isPending}
+              confirming={confirmId === c._id}
+            />
+          ))}
+        </div>
+      ))}
     </DashboardShell>
   )
 }

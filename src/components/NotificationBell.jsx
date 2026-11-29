@@ -45,11 +45,11 @@ function NotificationBell() {
         type="button"
         aria-label="Notifications"
         onClick={() => setOpen((o) => !o)}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low"
+        className="relative flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-low"
       >
         <BellIcon />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-error px-1 text-[10px] font-bold text-white">
+          <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] text-white tabular-nums">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -59,7 +59,7 @@ function NotificationBell() {
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-surface-dim bg-surface-container-lowest shadow-[var(--shadow-card-lg)]">
           <div className="flex items-center justify-between border-b border-surface-dim p-3.5">
-            <p className="text-sm font-bold text-on-surface">Notifications</p>
+            <p className="text-sm font-medium text-on-surface">Notifications</p>
             {unreadCount > 0 && (
               <button
                 type="button"
@@ -75,7 +75,7 @@ function NotificationBell() {
               <p className="bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-700">Reconnecting to live updates…</p>
             )}
             {items.length === 0 ? (
-              <p className="p-6 text-center text-sm text-on-surface-variant">You're all caught up.</p>
+              <p className="p-6 text-center text-sm text-on-surface-variant">No notifications</p>
             ) : (
               items.map((n) => (
                 <button

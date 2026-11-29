@@ -9,16 +9,16 @@ function CreateCourse() {
 
   return (
     <DashboardShell active="My Courses">
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-6xl">
         <div className="mb-6">
-          <h1 className="text-3xl font-extrabold text-on-surface">Create New Course</h1>
+          <h1 className="font-display text-[36px] leading-[1.1] font-normal tracking-[-0.02em] text-on-surface">New course</h1>
           <p className="mt-1 text-on-surface-variant">
-            Starts as a draft — you can keep editing before submitting it for admin review.
+            It starts as a draft. Add lessons, then submit it for review when it is ready
           </p>
         </div>
 
         <CourseForm
-          submitLabel="Create Course"
+          submitLabel="Create draft"
           submitting={createCourse.isPending}
           error={createCourse.error?.message}
           onCancel={() => navigate('/teacher/courses')}

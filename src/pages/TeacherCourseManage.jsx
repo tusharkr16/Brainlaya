@@ -2,12 +2,15 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import DashboardShell from '../components/DashboardShell'
 import CourseForm from '../components/CourseForm'
+import { CourseCover, CategoryTag } from '../components/CourseCard'
+import Avatar from '../components/Avatar'
+import { StatusLabel } from '../components/DashboardParts'
 import { useCourse, useUpdateCourse, useSubmitCourse, useDeleteCourse, useCourseStudents, usePostAnnouncement } from '../api/courses'
 import { useLessons, useCreateLesson, useDeleteLesson } from '../api/lessons'
 import { LoadingState, ErrorState, EmptyState } from '../components/StateViews'
 import { STATUS_BADGE } from '../lib/constants'
 
-const TABS = ['Details', 'Curriculum', 'Students', 'Notify Students']
+const TABS = ['Details', 'Curriculum', 'Students', 'Notify students']
 
 // ── Icons ──────────────────────────────────────────────────────────────────────
 function CalendarIcon() {
@@ -67,20 +70,20 @@ function LessonsTab({ courseId }) {
       {/* Add lesson form */}
       <div className="rounded-2xl border border-surface-dim bg-surface-container-lowest overflow-hidden">
         <div className="px-5 pt-5 pb-4 border-b border-surface-dim">
-          <h3 className="text-base font-bold text-on-surface mb-3">Add a lesson</h3>
+          <h3 className="text-base font-medium text-on-surface mb-3">Add a lesson</h3>
           {/* Mode toggle */}
           <div className="inline-flex items-center gap-1 rounded-xl bg-surface-container p-1">
             <button
               type="button"
               onClick={() => setMode('link')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${mode === 'link' ? 'bg-secondary text-white' : 'text-on-surface-variant hover:text-on-surface'}`}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${mode === 'link' ? 'bg-primary text-white' : 'text-on-surface-variant hover:text-on-surface'}`}
             >
               <VideoIcon /> Video / Resource Link
             </button>
             <button
               type="button"
               onClick={() => setMode('text')}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${mode === 'text' ? 'bg-secondary text-white' : 'text-on-surface-variant hover:text-on-surface'}`}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${mode === 'text' ? 'bg-primary text-white' : 'text-on-surface-variant hover:text-on-surface'}`}
             >
               <TextIcon /> Text Content
             </button>
@@ -93,7 +96,7 @@ function LessonsTab({ courseId }) {
           <div className="grid gap-4">
             {/* Title */}
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-on-surface-variant">Lesson Title *</label>
+              <label className="text-xs font-medium text-on-surface-variant">Lesson Title *</label>
               <input
                 required
                 placeholder="e.g. Introduction to Variables"
@@ -106,7 +109,7 @@ function LessonsTab({ courseId }) {
             {/* Video/Resource link (shown in link mode) */}
             {mode === 'link' && (
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface-variant">Video / Resource URL *</label>
+                <label className="text-xs font-medium text-on-surface-variant">Video / Resource URL *</label>
                 <div className="relative">
                   <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">
                     <VideoIcon />
@@ -127,7 +130,7 @@ function LessonsTab({ courseId }) {
             {/* Text content (shown in text mode) */}
             {mode === 'text' && (
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface-variant">Lesson Content</label>
+                <label className="text-xs font-medium text-on-surface-variant">Lesson content</label>
                 <textarea
                   rows={4}
                   placeholder="Write your lesson content here… (markdown supported)"
@@ -141,7 +144,7 @@ function LessonsTab({ courseId }) {
             {/* Optional description (shown in link mode) */}
             {mode === 'link' && (
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface-variant">Description (optional)</label>
+                <label className="text-xs font-medium text-on-surface-variant">Description (optional)</label>
                 <textarea
                   rows={2}
                   placeholder="Brief description of what students will learn in this lesson"
@@ -155,7 +158,7 @@ function LessonsTab({ courseId }) {
             {/* Live session row */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface-variant">Live Session Time (optional)</label>
+                <label className="text-xs font-medium text-on-surface-variant">Live Session Time (optional)</label>
                 <input
                   type="datetime-local"
                   value={form.scheduledAt}
@@ -164,7 +167,7 @@ function LessonsTab({ courseId }) {
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-on-surface-variant">Meeting Link (optional)</label>
+                <label className="text-xs font-medium text-on-surface-variant">Meeting Link (optional)</label>
                 <input
                   type="url"
                   placeholder="https://zoom.us/j/..."
@@ -177,7 +180,7 @@ function LessonsTab({ courseId }) {
 
             {/* Recording link */}
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-semibold text-on-surface-variant">Session Recording Link (optional)</label>
+              <label className="text-xs font-medium text-on-surface-variant">Session Recording Link (optional)</label>
               <input
                 type="url"
                 placeholder="https://youtube.com/watch?v=... or Zoom recording URL"
@@ -193,7 +196,7 @@ function LessonsTab({ courseId }) {
               <button
                 type="submit"
                 disabled={createLesson.isPending}
-                className="flex items-center gap-2 rounded-xl bg-secondary px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-secondary-hover disabled:opacity-60"
+                className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
               >
                 {createLesson.isPending ? 'Adding…' : '+ Add Lesson'}
               </button>
@@ -208,19 +211,18 @@ function LessonsTab({ courseId }) {
       ) : (
         <div className="rounded-2xl border border-surface-dim bg-surface-container-lowest overflow-hidden">
           <div className="px-5 py-3 border-b border-surface-dim flex items-center justify-between">
-            <h3 className="text-sm font-bold text-on-surface">Curriculum ({lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'})</h3>
-            <span className="text-xs text-on-surface-variant">Drag to reorder (coming soon)</span>
+            <h3 className="text-sm font-medium text-on-surface">Curriculum ({lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'})</h3>
           </div>
           <ul className="divide-y divide-surface-dim">
             {lessons.map((lesson, i) => (
               <li key={lesson._id} className="flex items-start justify-between gap-4 px-5 py-4 hover:bg-surface-container-low transition-colors">
                 <div className="flex items-start gap-3 min-w-0">
                   {/* Number */}
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary/10 text-xs font-bold text-secondary">
-                    {i + 1}
+                  <span className="mt-0.5 w-6 shrink-0 font-mono text-xs text-outline tabular-nums">
+                    {String(i + 1).padStart(2, '0')}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-on-surface leading-snug">{lesson.title}</p>
+                    <p className="text-sm font-medium text-on-surface leading-snug">{lesson.title}</p>
 
                     {/* Video link badge */}
                     {lesson.videoLink && (
@@ -228,9 +230,9 @@ function LessonsTab({ courseId }) {
                         href={lesson.videoLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-blue-50 border border-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-colors"
+                        className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-accent-design border border-surface-dim px-2.5 py-1 text-xs font-medium text-primary hover:bg-accent-design transition-colors"
                       >
-                        <PlayIcon /> Watch / View Resource <ExternalIcon />
+                        <PlayIcon /> Video <ExternalIcon />
                       </a>
                     )}
 
@@ -239,7 +241,7 @@ function LessonsTab({ courseId }) {
                         href={lesson.recordingLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-purple-50 border border-purple-100 px-2.5 py-1 text-xs font-semibold text-purple-700 hover:bg-purple-100 transition-colors"
+                        className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg border border-surface-dim bg-surface px-2.5 py-1 text-xs font-medium text-on-surface-variant hover:bg-surface-container-low transition-colors"
                       >
                         <PlayIcon /> Recording <ExternalIcon />
                       </a>
@@ -249,7 +251,7 @@ function LessonsTab({ courseId }) {
                     )}
 
                     {(lesson.scheduledAt || lesson.meetingLink) && (
-                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-semibold text-secondary">
+                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-medium text-primary">
                         {lesson.scheduledAt && (
                           <span className="flex items-center gap-1.5">
                             <CalendarIcon />
@@ -258,7 +260,7 @@ function LessonsTab({ courseId }) {
                         )}
                         {lesson.meetingLink && (
                           <a href={lesson.meetingLink} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:underline">
-                            <LinkIcon /> Join Meeting
+                            <LinkIcon /> Meeting link
                           </a>
                         )}
                       </div>
@@ -269,7 +271,7 @@ function LessonsTab({ courseId }) {
                   type="button"
                   onClick={() => deleteLesson.mutate(lesson._id)}
                   disabled={deleteLesson.isPending}
-                  className="shrink-0 rounded-lg border border-surface-dim px-3 py-1.5 text-xs font-semibold text-error transition-colors hover:bg-error/10 disabled:opacity-60"
+                  className="shrink-0 rounded-lg border border-surface-dim px-3 py-1.5 text-xs font-medium text-error transition-colors hover:bg-error/10 disabled:opacity-60"
                 >
                   Remove
                 </button>
@@ -294,21 +296,27 @@ function StudentsTab({ courseId }) {
   return (
     <div className="rounded-2xl border border-surface-dim bg-surface-container-lowest overflow-hidden">
       <div className="px-5 py-3 border-b border-surface-dim">
-        <h3 className="text-sm font-bold text-on-surface">{enrollments.length} students enrolled</h3>
+        <h3 className="text-sm font-medium text-on-surface">{enrollments.length} students enrolled</h3>
       </div>
       <ul className="divide-y divide-surface-dim">
         {enrollments.map((e) => (
           <li key={e._id} className="flex items-center justify-between gap-4 px-5 py-4">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary/15 text-sm font-bold text-secondary shrink-0">
-                {e.studentId?.name?.[0]?.toUpperCase() || 'S'}
-              </span>
+              <Avatar src={e.studentId?.avatar} name={e.studentId?.name} size={36} />
               <div>
-                <p className="text-sm font-semibold text-on-surface">{e.studentId?.name}</p>
+                <p className="text-sm font-medium text-on-surface">{e.studentId?.name}</p>
                 <p className="text-xs text-on-surface-variant">{e.studentId?.email}</p>
               </div>
             </div>
-            <span className="text-xs text-on-surface-variant">Enrolled {new Date(e.enrolledAt).toLocaleDateString()}</span>
+            <div className="flex items-center gap-4">
+              <div className="flex w-40 items-center gap-2 max-sm:hidden">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-container-high">
+                  <div className={`h-full rounded-full ${e.progress === 100 ? 'bg-success' : 'bg-primary'}`} style={{ width: `${e.progress}%` }} />
+                </div>
+                <span className="w-9 text-right font-mono text-xs text-on-surface-variant tabular-nums">{e.progress}%</span>
+              </div>
+              <span className="w-28 text-right font-mono text-xs text-outline">{new Date(e.enrolledAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+            </div>
           </li>
         ))}
       </ul>
@@ -318,10 +326,10 @@ function StudentsTab({ courseId }) {
 
 // ── NotifyStudentsTab ──────────────────────────────────────────────────────────
 const NOTIF_TEMPLATES = [
-  { emoji: '📢', label: 'New lesson is live', text: 'A new lesson has been added to the course. Log in to check it out!' },
-  { emoji: '📅', label: 'Upcoming live session', text: 'We have a live session coming up soon. Make sure to join — see the schedule in the Curriculum tab.' },
-  { emoji: '🏆', label: 'Keep up the great work', text: "You're making amazing progress! Keep going — you're almost there." },
-  { emoji: '📌', label: 'Important update', text: 'An important update has been posted for this course. Please log in to see the details.' },
+  { label: 'New lesson is live', text: 'A new lesson has been added to the course. Open the course to watch it.' },
+  { label: 'Upcoming live session', text: 'We have a live session coming up soon. Join from the the schedule in the Curriculum tab.' },
+  { label: 'Keep up the great work', text: "Thanks for keeping up with the lessons. The next ones build on what you just covered." },
+  { label: 'Important update', text: 'An important update has been posted for this course. Please log in to see the details.' },
 ]
 
 function NotifyStudentsTab({ courseId }) {
@@ -347,30 +355,30 @@ function NotifyStudentsTab({ courseId }) {
   return (
     <div className="space-y-5">
       {/* Info banner */}
-      <div className="flex items-start gap-3 rounded-2xl border border-blue-100 bg-blue-50 px-5 py-4">
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+      <div className="flex items-start gap-3 rounded-2xl border border-surface-dim bg-accent-design px-5 py-4">
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-design text-primary">
           <BellIcon />
         </span>
         <div>
-          <p className="text-sm font-bold text-blue-900">Send a notification to all enrolled students</p>
-          <p className="mt-0.5 text-xs text-blue-700">Your message is delivered instantly as an in-app notification to every student enrolled in this course.</p>
+          <p className="text-sm font-medium text-blue-900">Send a notification to all enrolled students</p>
+          <p className="mt-0.5 text-xs text-primary">Your message is delivered instantly as an in-app notification to every student enrolled in this course.</p>
         </div>
       </div>
 
       {/* Quick templates */}
       <div className="rounded-2xl border border-surface-dim bg-surface-container-lowest p-5">
-        <p className="mb-3 text-xs font-bold text-on-surface-variant uppercase tracking-wide">Quick Templates</p>
+        <p className="mb-3 text-xs font-medium text-on-surface-variant">Templates</p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {NOTIF_TEMPLATES.map((t) => (
             <button
               key={t.label}
               type="button"
               onClick={() => setMessage(t.text)}
-              className="flex items-start gap-2.5 rounded-xl border border-surface-dim bg-surface-container p-3 text-left transition-colors hover:border-secondary/40 hover:bg-secondary/5"
+              className="flex items-start gap-2.5 rounded-xl border border-surface-dim bg-surface-container p-3 text-left transition-colors hover:border-secondary/40 hover:bg-primary/5"
             >
-              <span className="text-lg shrink-0">{t.emoji}</span>
+              
               <div>
-                <p className="text-xs font-semibold text-on-surface">{t.label}</p>
+                <p className="text-xs font-medium text-on-surface">{t.label}</p>
                 <p className="mt-0.5 line-clamp-2 text-xs text-on-surface-variant">{t.text}</p>
               </div>
             </button>
@@ -380,14 +388,14 @@ function NotifyStudentsTab({ courseId }) {
 
       {/* Compose box */}
       <form onSubmit={handleSend} className="rounded-2xl border border-surface-dim bg-surface-container-lowest p-5">
-        <p className="mb-3 text-xs font-bold text-on-surface-variant uppercase tracking-wide">Compose Notification</p>
+        <p className="mb-3 text-xs font-medium text-on-surface-variant">Write a message</p>
 
         {postAnnouncement.error && (
           <p className="mb-3 rounded-lg bg-error/10 px-3 py-2 text-xs font-medium text-error">{postAnnouncement.error.message}</p>
         )}
         {sent && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg bg-green-50 border border-green-100 px-3 py-2 text-xs font-semibold text-green-700">
-            ✓ Notification sent to all enrolled students!
+          <div className="mb-3 flex items-center gap-2 rounded-lg bg-green-50 border border-green-100 px-3 py-2 text-xs font-medium text-green-700">
+            Sent to all enrolled students
           </div>
         )}
 
@@ -405,10 +413,10 @@ function NotifyStudentsTab({ courseId }) {
           <button
             type="submit"
             disabled={postAnnouncement.isPending || !message.trim()}
-            className="flex items-center gap-2 rounded-xl bg-secondary px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-secondary-hover disabled:opacity-60"
+            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
           >
             <BellIcon />
-            {postAnnouncement.isPending ? 'Sending…' : 'Send Notification'}
+            {postAnnouncement.isPending ? 'Sending…' : 'Send to students'}
           </button>
         </div>
       </form>
@@ -442,42 +450,47 @@ function TeacherCourseManage() {
     <DashboardShell active="My Courses">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-extrabold text-on-surface">{course.title}</h1>
-            <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${badge.className}`}>{badge.label}</span>
+          <div className="flex items-center gap-4">
+            <CourseCover course={course} className="h-16 w-24 shrink-0 rounded-lg" />
+            <div className="min-w-0">
+              <h1 className="font-display text-[28px] leading-[1.15] font-normal text-on-surface">{course.title}</h1>
+              <div className="mt-2 flex items-center gap-2">
+                <StatusLabel meta={badge} />
+                <CategoryTag category={course.category} />
+              </div>
+            </div>
           </div>
-          <p className="mt-1 text-on-surface-variant">{course.category}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Link
             to={`/courses/${id}`}
-            className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-low"
+            className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low"
           >
-            View Public Page
+            Public page
           </Link>
           <Link
             to={`/teacher/courses/${id}/preview`}
-            className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-low"
+            className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low"
           >
-            Preview as Student
+            Preview as student
           </Link>
           {canSubmit && (
             <button
               type="button"
               onClick={() => submitCourse.mutate(id)}
               disabled={submitCourse.isPending}
-              className="rounded-lg bg-secondary px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-secondary-hover disabled:opacity-60"
+              className="rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-60"
             >
-              {submitCourse.isPending ? 'Submitting…' : 'Submit for Approval'}
+              {submitCourse.isPending ? 'Submitting' : 'Submit for review'}
             </button>
           )}
           <button
             type="button"
             onClick={handleDelete}
             disabled={deleteCourse.isPending}
-            className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm font-semibold text-error transition-colors hover:bg-error/10 disabled:opacity-60"
+            className="rounded-lg border border-surface-dim px-4 py-2.5 text-sm font-medium text-error transition-colors hover:bg-error/10 disabled:opacity-60"
           >
-            {confirmDelete ? 'Confirm Delete' : 'Delete'}
+            {confirmDelete ? 'Confirm delete' : 'Delete'}
           </button>
         </div>
       </div>
@@ -485,16 +498,16 @@ function TeacherCourseManage() {
       {deleteCourse.error && <p role="alert" className="mb-4 rounded-lg bg-error/10 px-4 py-2.5 text-sm font-medium text-error">{deleteCourse.error.message}</p>}
       {course.status === 'rejected' && course.rejectionReason && (
         <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <strong>Rejected:</strong> {course.rejectionReason}
+          <span className="font-medium">Rejected:</span> {course.rejectionReason}
         </p>
       )}
       {course.pendingChanges && (
-        <p className="mb-4 rounded-lg border border-secondary/30 bg-accent-design px-4 py-3 text-sm text-secondary">
-          You have edits pending admin review. The published version above is still what students see.
+        <p className="mb-4 rounded-lg border border-saffron/40 bg-saffron-soft px-4 py-3 text-sm text-on-saffron">
+          Your edits are waiting for admin review. Students still see the published version
         </p>
       )}
 
-      <div className="mb-6 inline-flex items-center gap-1 rounded-full border border-surface-dim bg-surface-container-lowest p-1">
+      <div className="mb-6 flex flex-wrap gap-2" role="tablist">
         {TABS.map((t) => (
           <button
             key={t}
@@ -502,8 +515,8 @@ function TeacherCourseManage() {
             onClick={() => setTab(t)}
             className={
               tab === t
-                ? 'rounded-full bg-secondary/10 px-4 py-2 text-sm font-bold text-secondary'
-                : 'rounded-full px-4 py-2 text-sm font-medium text-on-surface-variant transition-colors hover:text-on-surface'
+                ? 'inline-flex h-9 items-center rounded-lg bg-ink px-3 text-sm text-white'
+                : 'inline-flex h-9 items-center rounded-lg border border-surface-dim bg-surface-container-lowest px-3 text-sm text-on-surface-variant transition-colors hover:text-on-surface'
             }
           >
             {t}
@@ -514,7 +527,7 @@ function TeacherCourseManage() {
       {tab === 'Details' && (
         <CourseForm
           initial={{ ...course, ...course.pendingChanges }}
-          submitLabel={course.status === 'approved' ? 'Submit Changes for Review' : 'Save Changes'}
+          submitLabel={course.status === 'approved' ? 'Submit changes for review' : 'Save changes'}
           submitting={updateCourse.isPending}
           error={updateCourse.error?.message}
           onSubmit={(body) => updateCourse.mutate({ id, body })}
@@ -522,7 +535,7 @@ function TeacherCourseManage() {
       )}
       {tab === 'Curriculum' && <LessonsTab courseId={id} />}
       {tab === 'Students' && <StudentsTab courseId={id} />}
-      {tab === 'Notify Students' && <NotifyStudentsTab courseId={id} />}
+      {tab === 'Notify students' && <NotifyStudentsTab courseId={id} />}
     </DashboardShell>
   )
 }

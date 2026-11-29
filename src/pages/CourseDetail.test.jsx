@@ -9,7 +9,7 @@ const course = {
   title: 'Intro to Astrophysics',
   description: 'A tour of stars and galaxies.',
   category: 'Science',
-  price: 49,
+  price: 0,
   status: 'approved',
   enrollmentCount: 3,
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -40,7 +40,7 @@ describe('CourseDetail (enroll smoke flow)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Intro to Astrophysics' })).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /enroll now/i }))
+    fireEvent.click(screen.getByRole('button', { name: /enroll for free/i }))
 
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
@@ -60,6 +60,6 @@ describe('CourseDetail (enroll smoke flow)', () => {
     renderWithProviders(<CourseDetail />, { route: '/courses/course1', path: '/courses/:id' })
 
     expect(await screen.findByRole('heading', { name: 'Intro to Astrophysics' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /enroll now/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /enroll for free/i })).toBeInTheDocument()
   })
 })

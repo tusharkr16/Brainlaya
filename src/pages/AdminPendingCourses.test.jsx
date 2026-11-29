@@ -50,7 +50,7 @@ describe('AdminPendingCourses (approve smoke flow)', () => {
     )
   })
 
-  it('navigates to the full course details page on "View Details"', async () => {
+  it('navigates to the full course details page on "View details"', async () => {
     useAuthStore.setState({
       user: { id: 'a1', name: 'Ada Admin', role: 'admin', email: 'admin@test.dev' },
       accessToken: 'token-123',

@@ -2,39 +2,51 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/newsreader";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
   --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Newsreader Variable', Georgia, serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4fc4;
-  --color-secondary: #2563eb;
-  --color-secondary-hover: #1d4fc4;
+  --color-primary: #2449b8;
+  --color-primary-hover: #1d3b96;
+  --color-secondary: #2449b8;
+  --color-secondary-hover: #1d3b96;
   --color-brand-green: #1d4e43;
 
-  --color-surface: #f8f9fa;
+  --color-surface: #f3efe6;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f3f4f5;
-  --color-surface-container-high: #e7e8ea;
-  --color-surface-dim: #d9dada;
+  --color-surface-container-low: #ece6d9;
+  --color-surface-container-high: #e4ddce;
+  --color-surface-dim: #ddd5c4;
 
-  --color-on-surface: #1a1c1e;
-  --color-on-surface-variant: #43474e;
+  --color-on-surface: #1c1a17;
+  --color-on-surface-variant: #57524a;
   --color-on-primary: #ffffff;
-  --color-outline: #73777f;
+  --color-outline: #78726a;
 
   --color-success: #1d4e43;
   --color-error: #ba1a1a;
 
-  --color-accent-design: #d3e4ff;
+  --color-accent-design: #e2e8f8;
+  --color-ink: #13203f;
+  --color-ink-soft: #1f2f57;
+  --color-on-ink: #e8ecf7;
+  --color-on-ink-variant: #9fabc9;
+  --color-saffron: #e39b2d;
+  --color-saffron-soft: #fbead0;
+  --color-on-saffron: #4a2c00;
   --color-accent-marketing: #d9f99d;
   --color-accent-business: #f1f5f9;
 
-  --shadow-card-sm: 0 1px 2px rgba(26, 28, 30, 0.06);
-  --shadow-card-md: 0 8px 24px rgba(26, 28, 30, 0.08);
-  --shadow-card-lg: 0 20px 48px rgba(26, 28, 30, 0.12);
+  --shadow-card-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-card-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-card-lg: 0 16px 40px rgba(0, 0, 0, 0.08);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-marquee: marquee 32s linear infinite;
 
@@ -52,7 +64,7 @@ html {
 body {
   margin: 0;
   overflow-x: hidden;
-  background: linear-gradient(180deg, #dde7f9 0%, #f8f9fa 520px);
+  background: var(--color-surface);
   color: var(--color-on-surface);
   font-family: var(--font-sans);
   font-synthesis: none;
